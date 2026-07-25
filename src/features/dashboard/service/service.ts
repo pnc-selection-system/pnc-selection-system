@@ -49,14 +49,15 @@ export async function fetchFilterOptions(): Promise<FilterOptions> {
 export async function fetchDashboardData(filters: DashboardFilters): Promise<DashboardData> {
   // Fetch real data from multiple endpoints
   try {
+    // Fetch candidate stats (total registered, assessed, etc.)
+    const candidateStatsRes = await api.get('/candidates/stats').catch(() => null)
+    const candidateStats = (candidateStatsRes?.data as any)?.data ?? {}
+    const totalRegistered = candidateStats.registered ?? 0
+    const totalCandidates = candidateStats.total ?? 0
+
     // Try to get investigation dashboard stats
     const statsRes = await api.get('/home-investigation/dashboard/stats').catch(() => null)
     const investigationStats = statsRes?.data ?? {}
-
-    // Try to get candidate stats
-    const candidatesRes = await api.get('/candidates', { params: { per_page: 1 } }).catch(() => null)
-    const candidateMeta = (candidatesRes?.data as any)?.meta ?? (candidatesRes?.data as any)?.data
-    const totalCandidates = candidateMeta?.total ?? 0
 
     // Try to get investigation dashboard workload & chart
     const workloadRes = await api.get('/home-investigation/dashboard/workload').catch(() => null)
@@ -72,7 +73,7 @@ export async function fetchDashboardData(filters: DashboardFilters): Promise<Das
 
     return {
       stats: [
-        { key: 'candidates', label: 'Candidates', value: String(totalCandidates), delta: 'Registered' },
+        { key: 'registered', label: 'Total Registered', value: String(totalRegistered), delta: `${totalCandidates} total candidates` },
         { key: 'exam_pass_rate', label: 'Investigations done', value: String(totalInvestigations), delta: `${submitted} submitted` },
         { key: 'investigations_done', label: 'Approved', value: String(approved), delta: `${rejected} rejected` },
         { key: 'selected', label: 'Selected', value: String(approved), delta: '+pending review' },

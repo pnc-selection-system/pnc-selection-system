@@ -1,5 +1,13 @@
 import { defineStore } from 'pinia'
-import { castVote, fetchOutcome, fetchTally, lockRound as lockRoundRequest } from '../service/service'
+import {
+  castVote,
+  fetchMyVotes,
+  fetchOutcome,
+  fetchTally,
+  setRoundId,
+  getRoundId,
+  lockRound as lockRoundRequest,
+} from '../service/service'
 import type { Outcome, Tally, VoteChoice } from '../types/vote'
 
 interface State {
@@ -12,7 +20,7 @@ interface State {
 
 export const useVotingStore = defineStore('voting', {
   state: (): State => ({
-    roundId: 'r1',
+    roundId: '1',
     isLocked: false,
     tallyByCandidate: {},
     myVoteByCandidate: {},
@@ -27,8 +35,20 @@ export const useVotingStore = defineStore('voting', {
   },
 
   actions: {
+    async init(roundId: string) {
+      this.roundId = roundId
+      setRoundId(roundId)
+
+      // Restore my existing votes from the server
+      const myVotes = await fetchMyVotes()
+      this.myVoteByCandidate = myVotes
+    },
+
     async loadCandidate(candidateId: string) {
-      const [tally, outcome] = await Promise.all([fetchTally(candidateId), fetchOutcome(candidateId)])
+      const [tally, outcome] = await Promise.all([
+        fetchTally(candidateId),
+        fetchOutcome(candidateId),
+      ])
       this.tallyByCandidate[candidateId] = tally
       this.outcomeByCandidate[candidateId] = outcome
     },

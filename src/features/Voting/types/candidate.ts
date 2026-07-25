@@ -6,6 +6,8 @@ export interface ShortlistCandidate {
   name: string
   votesCast: number
   totalVoters: number
+  assessmentPassed?: boolean
+  investigationRecommendation?: string
 }
 
 export interface ConsolidatedProfile {

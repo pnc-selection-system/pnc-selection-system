@@ -18,7 +18,6 @@
       <CandidateTable
         :candidates="candidates"
         :loading="showLoading"
-        @update-status="handleStatusUpdate"
         @row-click="handleRowClick"
       />
 
@@ -138,10 +137,6 @@ async function handleSaveCandidate(payload: {
   } catch {
     // Error is handled in the store
   }
-}
-
-function handleStatusUpdate({ id, status }: { id: number; status: string }) {
-  store.updateCandidateStatus(id, status)
 }
 
 function handleRowClick(row: Candidate) {

@@ -31,7 +31,7 @@
         </div>
       </template>
     </el-table-column>
-    <el-table-column prop="province" label="Province" width="180" show-overflow-tooltip />
+    <el-table-column prop="province" label="Province" width="121" show-overflow-tooltip />
     <el-table-column prop="schoolName" label="School" width="250" show-overflow-tooltip />
     <el-table-column label="NGO Name" width="200" show-overflow-tooltip>
       <template #default="{ row }">
@@ -39,23 +39,9 @@
         <span v-else>{{ row.ngo }}</span>
       </template>
     </el-table-column>
-    <el-table-column label="Status" width="140" align="center" show-overflow-tooltip >
+    <el-table-column label="Status" width="200" align="center" show-overflow-tooltip >
       <template #default="{ row }">
-        <el-select
-          :model-value="row.status"
-          size="small"
-          :class="['status-select', statusClass(row.status)]"
-          @click.stop
-          @update:model-value="$emit('update-status', { id: row.id, status: $event })"
-        >
-          <el-option label="Registered" value="Registered" />
-          <el-option label="Exam Done" value="Exam Done" />
-          <el-option label="Investigating" value="Investigating" />
-          <el-option label="Assessed" value="Assessed" />
-          <el-option label="Approved" value="Approved" />
-          <el-option label="Rejected" value="Rejected" />
-          <el-option label="On Hold" value="On Hold" />
-        </el-select>
+        <span :class="['status-badge', statusClass(row.status)]">{{ row.status }}</span>
       </template>
     </el-table-column>
   </DataTableWrapper>
@@ -68,7 +54,6 @@ import DataTableWrapper from '@/components/ui/DataTableWrapper.vue'
 defineProps<{ candidates: Candidate[]; loading: boolean }>()
 
 defineEmits<{
-  'update-status': [{ id: number; status: string }]
   'row-click': [row: Candidate]
 }>()
 
@@ -81,6 +66,7 @@ function statusClass(status: string): string {
     'Approved': 'status-approved',
     'Rejected': 'status-rejected',
     'On Hold': 'status-on-hold',
+    'Interest Assessment Fail': 'status-interest-assessment-fail',
   }
   return map[status] || ''
 }
@@ -138,97 +124,61 @@ function statusClass(status: string): string {
   font-size: 10px;
 }
 
-.status-select {
-  width: 100%;
-}
-.status-select :deep(.el-select__wrapper) {
-  min-height: 26px;
-  padding: 0 8px;
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
   font-size: 11px;
-  box-shadow: 0 0 0 1px #d1d5db inset;
+  font-weight: 600;
   border-radius: 4px;
-  transition: box-shadow 0.15s ease, background-color 0.15s ease;
-}
-.status-select :deep(.el-select__wrapper:hover) {
-  box-shadow: 0 0 0 1px #93c5fd inset;
-}
-.status-select :deep(.el-select__wrapper.is-focused) {
-  box-shadow: 0 0 0 1px #60a5fa inset;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px inset;
 }
 
-/* Status color variants — border & text only */
-.status-select.status-registered :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #10b981 inset;
-  background-color: #f0fdf4;
-}
-.status-select.status-registered :deep(.el-select__selected-item) {
+.status-badge.status-registered {
   color: #065f46;
-  font-weight: 600;
+  background-color: #f0fdf4;
+  box-shadow: 0 0 0 1px #10b981 inset;
 }
 
-.status-select.status-exam-done :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #f59e0b inset;
-  background-color: #fffbeb;
-}
-.status-select.status-exam-done :deep(.el-select__selected-item) {
+.status-badge.status-exam-done {
   color: #92400e;
-  font-weight: 600;
+  background-color: #fffbeb;
+  box-shadow: 0 0 0 1px #f59e0b inset;
 }
 
-.status-select.status-investigating :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #3b82f6 inset;
-  background-color: #eff6ff;
-}
-.status-select.status-investigating :deep(.el-select__selected-item) {
+.status-badge.status-investigating {
   color: #1e40af;
-  font-weight: 600;
+  background-color: #eff6ff;
+  box-shadow: 0 0 0 1px #3b82f6 inset;
 }
 
-.status-select.status-assessed :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #8b5cf6 inset;
-  background-color: #f5f3ff;
-}
-.status-select.status-assessed :deep(.el-select__selected-item) {
+.status-badge.status-assessed {
   color: #5b21b6;
-  font-weight: 600;
+  background-color: #f5f3ff;
+  box-shadow: 0 0 0 1px #8b5cf6 inset;
 }
 
-.status-select.status-approved :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #059669 inset;
-  background-color: #ecfdf5;
-}
-.status-select.status-approved :deep(.el-select__selected-item) {
+.status-badge.status-approved {
   color: #064e3b;
-  font-weight: 600;
+  background-color: #ecfdf5;
+  box-shadow: 0 0 0 1px #059669 inset;
 }
 
-.status-select.status-rejected :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #ef4444 inset;
-  background-color: #fef2f2;
-}
-.status-select.status-rejected :deep(.el-select__selected-item) {
+.status-badge.status-rejected {
   color: #991b1b;
-  font-weight: 600;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 1px #ef4444 inset;
 }
 
-.status-select.status-on-hold :deep(.el-select__wrapper) {
-  box-shadow: 0 0 0 1px #94a3b8 inset;
-  background-color: #f8fafc;
-}
-.status-select.status-on-hold :deep(.el-select__selected-item) {
+.status-badge.status-on-hold {
   color: #475569;
-  font-weight: 600;
+  background-color: #f8fafc;
+  box-shadow: 0 0 0 1px #94a3b8 inset;
 }
 
-/* Smaller dropdown caret icon */
-.status-select :deep(.el-select__suffix) {
-  font-size: 9px;
-}
-.status-select :deep(.el-select__caret) {
-  font-size: 9px;
-}
-.status-select :deep(.el-select__suffix svg) {
-  width: 10px;
-  height: 10px;
+.status-badge.status-interest-assessment-fail {
+  color: #991b1b;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 1px #ef4444 inset;
 }
 </style>
