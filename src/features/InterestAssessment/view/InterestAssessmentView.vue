@@ -82,7 +82,8 @@ function handleOptionSelect(questionId: string, option: string) {
 }
 
 async function handleSave() {
-  if (!store.activeForm) return
+  // alert(store.activeForm)
+  // if (!store.activeForm) return
   isSaving.value = true
   try {
     const saved = await store.save({
@@ -90,6 +91,8 @@ async function handleSave() {
       questions: draftQuestions.value,
       passThreshold: draftThreshold.value,
     })
+    console.log(saved);
+    
     // Reload form from saved data so it shows the new saved state
     draftQuestions.value = saved.questions
     ElMessage.success('Form saved successfully!')

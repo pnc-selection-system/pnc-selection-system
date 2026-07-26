@@ -16,8 +16,10 @@ export async function fetchPageMeta(): Promise<PageMeta> {
 
 export async function fetchActiveForm(): Promise<AssessmentForm> {
   const { data: listData } = await api.get<{ data: any[] }>('/assessment-forms')
-  const forms = listData.data
-  if (!forms || forms.length === 0) throw new Error('No assessment form found')
+  const forms = listData.data.data
+  console.log(listData);
+  
+  if (!forms || forms.length === 0) return;
   const form = forms[0]
 
   const { data: qData } = await api.get<{ data: any[] }>(`/assessment-forms/${form.id}/questions`)
@@ -60,13 +62,16 @@ export async function saveForm(form: AssessmentForm): Promise<AssessmentForm> {
 
   const payload = {
     campaign_id: form.campaignId ?? 1,
-    name: form.name,
+    name: form.name ?? 'Test',
     pass_threshold: form.passThreshold,
     schema: { fields },
   }
 
+
   const isNew = !form.id || form.id === ''
+
   if (isNew) {
+    
     const { data } = await api.post<{ data: any }>('/assessment-forms', payload)
     return { ...form, id: String(data.data.id) }
   } else {
@@ -110,4 +115,4 @@ export async function submitResponse(response: AssessmentResponse): Promise<Asse
     score: data.data?.total_score,
     passed: data.data?.passed,
   }
-}
+} 
