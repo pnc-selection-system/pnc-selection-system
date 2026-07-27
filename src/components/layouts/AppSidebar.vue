@@ -118,9 +118,7 @@ import SidebarMenuItem from "@/components/layouts/SidebarMenuItem.vue"
     </div>
     <!-- Footer -->
     <div class="border-t border-gray-700 p-5 text-[11px] text-gray-500 leading-relaxed shrink-0 bg-[#1F2937]">
-      <div class="font-medium text-gray-400">LO-FI WIREFRAMES • v0.9</div>
-      <div>Sprint 0 • S0-13 / S0-14</div>
-      <div class="mt-3 text-[8px] text-gray-600 uppercase tracking-tighter">
+      <div class="text-[8px] text-gray-600 uppercase tracking-tighter">
         Role legend: ADM admin • MGR manager • INV officer • CMT committee
       </div>
     </div>

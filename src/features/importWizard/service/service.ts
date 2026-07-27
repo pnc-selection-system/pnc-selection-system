@@ -3,6 +3,7 @@ import type { PageMeta } from '../types/wizard'
 import type {
   ColumnMapping,
   CommitSummary,
+  ImportHistoryEntry,
   SystemField,
   UploadedFile,
   ValidationResult,
@@ -181,7 +182,27 @@ export async function commitImport(
   return {
     imported: result.imported,
     skipped: result.skipped || 0,
-    campaign: '2026',
+    campaign: result.campaign_name || 'Unknown',
+    subjectName: result.subject_name || 'Unknown',
+    fileName: result.file_name || '',
     errors: result.errors || [],
+  }
+}
+
+/**
+ * Fetch import history for a given subject and campaign.
+ */
+export async function fetchImportHistory(
+  subjectId: number,
+  campaignId: number
+): Promise<ImportHistoryEntry[]> {
+  try {
+    const response = await api.get('/exam-results/import/history', {
+      params: { subject_id: subjectId, campaign_id: campaignId },
+    })
+    return response.data.data || []
+  } catch (error: any) {
+    console.error('Failed to fetch import history:', error.response?.data || error.message)
+    return []
   }
 }

@@ -20,7 +20,7 @@ import SessionCreatedByList from './SessionCreatedByList.vue'
 import SessionAlumniFields from './SessionAlumniFields.vue'
 import SessionOfficerFields from './SessionOfficerFields.vue'
 import type { SessionFormData } from '../types/session'
-import type { SessionFilterOptions } from '../types/filter'
+import type { SessionFilterOptions, LocationOption } from '../types/filter'
 import type { NgoPartner } from '@/features/ngosPartner/types/partner'
 
 const props = defineProps<{
@@ -28,6 +28,7 @@ const props = defineProps<{
   options: SessionFilterOptions
   campaigns?: { id: number; name: string; year: number }[]
   isSaving?: boolean
+  campaignProvinces?: LocationOption[]
 }>()
 
 const emit = defineEmits<{
@@ -135,7 +136,7 @@ function onSave() {
     </div>
 
     <SessionLocationFields
-      :province-id="modelValue.province_id" :district-id="modelValue.district_id" :provinces="options.provinces"
+      :province-id="modelValue.province_id" :district-id="modelValue.district_id" :provinces="campaignProvinces && campaignProvinces.length > 0 ? campaignProvinces : options.provinces"
       @update:province-id="(v) => { markTouched('province_id'); update('province_id', v) }"
       @update:district-id="(v) => { markTouched('district_id'); update('district_id', v) }"
     />

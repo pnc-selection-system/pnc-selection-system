@@ -35,6 +35,8 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     'Approved': 'approved',
     'Rejected': 'rejected',
     'On Hold': 'on_hold',
+    'Pass Interest': 'pass_interest',
+    'Fail Interest': 'fail_interest',
   }
 
   function calculateAge(dob: string): number {
@@ -51,6 +53,7 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
 
   return {
     id: String(api.id),
+    studentId: api.student_id || `C-${String(api.id).padStart(3, '0')}`,
     candidateCode: `C-${String(api.id).padStart(3, '0')}`,
     fullName: `${api.first_name} ${api.last_name}`,
     gender: api.gender === 'Male' ? 'M' : 'F',

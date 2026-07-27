@@ -5,6 +5,8 @@ import SessionTable from '../components/SessionTable.vue'
 import SessionFormPanel from '../components/SessionFormPanel.vue'
 import { useInfoSessions } from '../composables/useInfoSessions'
 import { EMPTY_SESSION_FORM, type Session, type SessionFormData } from '../types/session'
+import { fetchProvinces } from '../service/service'
+import type { LocationOption } from '../types/filter'
 import BasePagination from '@/components/base/BasePagination.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 import { ElMessage } from 'element-plus'
@@ -36,6 +38,7 @@ onMounted(async () => {
 
 const isFormOpen = ref(false)
 const isSaving = ref(false)
+const campaignProvinces = ref<LocationOption[]>([])
 
 function emptyForm(): SessionFormData {
   return { ...EMPTY_SESSION_FORM, campaign_id: getActiveCampaignId() }
@@ -43,12 +46,21 @@ function emptyForm(): SessionFormData {
 
 const form = ref<SessionFormData>(emptyForm())
 
-function startNewSession() {
-  form.value = emptyForm()
-  isFormOpen.value = true
+async function loadCampaignProvinces(campaignId: number | null) {
+  if (campaignId) {
+    campaignProvinces.value = await fetchProvinces(campaignId)
+  } else {
+    campaignProvinces.value = []
+  }
 }
 
-function handleEdit(session: Session) {
+async function startNewSession() {
+  form.value = emptyForm()
+  isFormOpen.value = true
+  await loadCampaignProvinces(form.value.campaign_id)
+}
+
+async function handleEdit(session: Session) {
   const dateOnly = session.session_date?.split('T')[0] ?? ''
   form.value = {
     id: session.id,
@@ -72,6 +84,7 @@ function handleEdit(session: Session) {
     campaign_id: session.campaign_id,
   }
   isFormOpen.value = true
+  await loadCampaignProvinces(session.campaign_id)
 }
 
 async function handleSave() {
@@ -104,6 +117,7 @@ async function handleSave() {
 
 function handleCancel() {
   form.value = emptyForm()
+  campaignProvinces.value = []
   isFormOpen.value = false
 }
 
@@ -151,6 +165,7 @@ useDebouncedWatch(filters, applyFilters, 300, true)
           v-model="form"
           :options="filterOptions"
           :campaigns="campaigns"
+          :campaign-provinces="campaignProvinces"
           :is-saving="isSaving"
           @save="handleSave"
           @cancel="handleCancel"

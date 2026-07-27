@@ -1,12 +1,34 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { Candidate } from '../types/index'
+import { formatDate } from '../types/index'
+import { fetchCandidateAssessmentResult, type CandidateAssessmentResult } from '@/features/CandidateList/services/candidateService'
 
 const props = defineProps<{
   candidate: Candidate
 }>()
 
-const ASSESSMENT_THRESHOLD = 70
+// Fetch real assessment result from the backend
+const assessmentResult = ref<CandidateAssessmentResult | null>(null)
+const assessmentLoading = ref(true)
+
+async function loadAssessmentResult() {
+  if (!props.candidate?.id) return
+  assessmentLoading.value = true
+  try {
+    assessmentResult.value = await fetchCandidateAssessmentResult(Number(props.candidate.id))
+  } catch (e) {
+    console.error('Failed to load assessment result:', e)
+    assessmentResult.value = null
+  } finally {
+    assessmentLoading.value = false
+  }
+}
+
+onMounted(loadAssessmentResult)
+watch(() => props.candidate?.id, () => {
+  if (props.candidate?.id) loadAssessmentResult()
+})
 
 // Compute exam result info
 const examInfo = computed(() => {
@@ -21,14 +43,26 @@ const examInfo = computed(() => {
   }
 })
 
-// Compute assessment info (interview score as percentage)
+// Compute assessment info from real assessment result
 const assessmentInfo = computed(() => {
-  const score = props.candidate?.interviewScore ?? 0
-  const isAbove = score >= ASSESSMENT_THRESHOLD
+  if (!assessmentResult.value) {
+    return {
+      score: 0,
+      threshold: 0,
+      isAbove: false,
+      label: 'Not assessed',
+      status: 'pending' as const,
+    }
+  }
+  const score = assessmentResult.value.total_score
+  const threshold = assessmentResult.value.pass_threshold
+  const passed = assessmentResult.value.passed
   return {
     score,
-    isAbove,
-    label: isAbove ? 'Above threshold' : 'Below threshold',
+    threshold,
+    isAbove: passed,
+    label: passed ? 'Passed' : 'Failed',
+    status: passed ? 'passed' as const : 'failed' as const,
   }
 })
 
@@ -74,26 +108,62 @@ const investigationInfo = computed(() => {
         </div>
       </div>
 
-      <!-- Assessment Card -->
+      <!-- Assessment Card (Interest Assessment) -->
       <div class="rounded-lg border border-slate-200 bg-white p-5">
         <h4 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
           Assessment
         </h4>
-        <div class="mb-3">
-          <span class="text-3xl font-bold text-slate-900">{{ assessmentInfo.score }}%</span>
+
+        <!-- Loading State -->
+        <div v-if="assessmentLoading" class="flex items-center gap-2 py-2">
+          <svg class="h-4 w-4 animate-spin text-slate-400" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+          </svg>
+          <span class="text-sm text-slate-400">Loading...</span>
         </div>
-        <div>
-          <span
-            :class="[
-              'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium',
-              assessmentInfo.isAbove
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-amber-50 text-amber-700',
-            ]"
-          >
-            {{ assessmentInfo.label }}
-          </span>
-        </div>
+
+        <!-- Not Assessed -->
+        <template v-else-if="!assessmentResult">
+          <div class="mb-2">
+            <span class="text-3xl font-bold text-slate-300">—</span>
+          </div>
+          <div>
+            <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+              Not assessed
+            </span>
+          </div>
+        </template>
+
+        <!-- Assessment Result -->
+        <template v-else>
+          <div class="mb-1">
+            <span class="text-3xl font-bold" :class="assessmentInfo.status === 'passed' ? 'text-emerald-600' : 'text-red-600'">
+              {{ assessmentResult.total_score }}%
+            </span>
+          </div>
+          <div class="mb-2 text-xs text-slate-400">
+            Threshold: {{ assessmentResult.pass_threshold }}%
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              :class="[
+                'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium',
+                assessmentInfo.status === 'passed'
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'bg-red-50 text-red-700',
+              ]"
+            >
+              {{ assessmentInfo.label }}
+            </span>
+            <span v-if="assessmentResult.submitted_at" class="text-xs text-slate-400">
+              {{ formatDate(assessmentResult.submitted_at) }}
+            </span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-slate-400">
+            {{ assessmentResult.form_name }}
+          </div>
+        </template>
       </div>
 
       <!-- Investigation Card -->
@@ -127,20 +197,38 @@ const investigationInfo = computed(() => {
       <h4 class="mb-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
         Evaluation Details
       </h4>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <label class="mb-1 block text-xs font-medium text-slate-500">Evaluated By</label>
-          <p class="text-sm text-slate-900">{{ candidate.evaluatedBy || '—' }}</p>
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-medium text-slate-500">Evaluation Date</label>
-          <p class="text-sm text-slate-900">{{ candidate.evaluationDate || '—' }}</p>
-        </div>
+
+      <!-- Loading: waiting for assessment result to load -->
+      <div v-if="assessmentLoading" class="flex items-center gap-2 py-4">
+        <svg class="h-4 w-4 animate-spin text-slate-400" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+        </svg>
+        <span class="text-sm text-slate-400">Loading...</span>
       </div>
-      <div v-if="candidate.evaluationNotes" class="mt-4">
-        <label class="mb-1 block text-xs font-medium text-slate-500">Notes</label>
-        <p class="text-sm text-slate-700">{{ candidate.evaluationNotes }}</p>
+
+      <!-- Not yet assessed -->
+      <div v-else-if="!assessmentResult" class="py-4 text-center text-sm text-slate-400">
+        No assessment has been completed yet.
       </div>
+
+      <!-- Assessment details from real submission -->
+      <template v-else>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-500">Evaluated By</label>
+            <p class="text-sm font-medium text-slate-900">{{ assessmentResult.evaluated_by || '—' }}</p>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-500">Evaluation Date</label>
+            <p class="text-sm text-slate-900">{{ assessmentResult.submitted_at ? formatDate(assessmentResult.submitted_at) : '—' }}</p>
+          </div>
+        </div>
+        <div class="mt-4">
+          <label class="mb-1 block text-xs font-medium text-slate-500">Assessment Form</label>
+          <p class="text-sm text-slate-700">{{ assessmentResult.form_name }}</p>
+        </div>
+      </template>
     </div>
   </div>
 </template>

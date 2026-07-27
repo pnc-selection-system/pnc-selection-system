@@ -8,9 +8,11 @@ import FormCanvas from '../Components/FormCanvas.vue'
 import RecordResponseForm from '../Components/RecordResponseForm.vue'
 import ResponseResultsTable from '../Components/ResponseResultsTable.vue'
 import { useAssessmentFormStore } from '../store/useAssessmentFormStore'
-import { cloneFormFromYear, fetchAllResponses, fetchCandidatesPendingResponse, fetchFirstCampaign, fetchPageMeta, submitResponse } from '../service/service'
+import { clearProfileCache } from '@/composables/useRoutePrefetch'
+import { cloneFormFromYear, fetchAllResponses, fetchFirstCampaign, fetchPageMeta, submitResponse } from '../service/service'
+import { fetchCampaignThresholds, saveOverallThreshold } from '@/features/exam/service/examThresholdService'
 import type { PageMeta, Question, QuestionType } from '../types/question'
-import type { AssessmentResponse, CandidateOption, CandidateResult } from '../types/response'
+import type { AssessmentResponse, CandidateResult } from '../types/response'
 
 type AssessmentTab = 'builder' | 'record' | 'results'
 
@@ -23,7 +25,6 @@ const meta = ref<PageMeta>({
   reqRange: ['', ''],
 })
 const activeTab = ref<AssessmentTab>('builder')
-const candidates = ref<CandidateOption[]>([])
 const results = ref<CandidateResult[]>([])
 
 // Local builder draft - only committed to the store on "Save form"
@@ -36,7 +37,13 @@ const selectedScales = ref<Record<string, number>>({})
 
 const isSaving = ref(false)
 const isSubmitting = ref(false)
-const formName = computed(() => store.activeForm?.name ?? '')
+const activeCampaign = ref<{ id: number; name: string; year: number } | null>(null)
+const formName = computed(() => {
+  // Always use the active campaign's year for the form name
+  if (activeCampaign.value) return `Interest Assessment ${activeCampaign.value.year}`
+  if (store.activeForm?.name) return store.activeForm.name
+  return 'Interest Assessment'
+})
 
 function addQuestion(type: QuestionType) {
   const defaultTitles: Record<QuestionType, string> = {
@@ -105,16 +112,33 @@ async function handleSave() {
         ElMessage.warning('No campaign found. Create a campaign first.')
         return
       }
+      const campaignYear = campaign?.year ?? new Date().getFullYear()
       saved = await store.save({
         id: '',
         campaignId,
-        name: `Interest Assessment ${new Date().getFullYear()}`,
+        name: `Interest Assessment ${campaignYear}`,
         campaign: '',
         questions: draftQuestions.value,
         passThreshold: draftThreshold.value,
       })
     }
     draftQuestions.value = saved.questions
+
+    // Also sync the pass threshold to the exam configuration (exam_thresholds table)
+    if (activeCampaign.value?.id && draftThreshold.value !== undefined) {
+      try {
+        // Fetch existing thresholds to preserve per_subject_min and must_pass_every_subject
+        const existingThresholds = await fetchCampaignThresholds(activeCampaign.value.id)
+        await saveOverallThreshold(activeCampaign.value.id, {
+          overall_pass_mark: draftThreshold.value,
+          per_subject_min: existingThresholds.overall?.per_subject_min ?? 0,
+          must_pass_every_subject: existingThresholds.overall?.must_pass_every_subject ?? false,
+        })
+      } catch (e) {
+        console.error('Failed to sync threshold to exam config:', e)
+      }
+    }
+
     ElMessage.success('Form saved successfully!')
   } catch (e: any) {
     const errMsg = e?.response?.data?.message || e?.message || 'Failed to save form'
@@ -146,6 +170,12 @@ async function handleSubmitResponse(response: AssessmentResponse) {
       `Response submitted! Score: ${score}% — ${passed ? '✅ PASSED' : '❌ FAILED'} (threshold: ${threshold}%)`
     )
 
+    // Invalidate candidate list cache so it re-fetches fresh data with updated status
+    sessionStorage.setItem('candidates', JSON.stringify({ candidates: [], total: 0 }))
+
+    // Clear the candidate profile cache so the profile page shows updated status
+    clearProfileCache()
+
     // Reload all responses from the API so the Results tab shows persisted data
     results.value = await fetchAllResponses(store.activeForm.id)
     activeTab.value = 'results'
@@ -175,24 +205,36 @@ onMounted(async () => {
   }
   
   try {
-    const [metaData, , candidatesData, resultsData] = await Promise.all([
+    const [metaData, , resultsData] = await Promise.all([
       fetchPageMeta(),
       store.load(),
-      fetchCandidatesPendingResponse(),
       fetchAllResponses(),
     ])
     meta.value = metaData
-    candidates.value = candidatesData
     results.value = resultsData
 
     if (store.activeForm) {
       draftQuestions.value = store.activeForm.questions
       draftThreshold.value = store.activeForm.passThreshold
     }
-    candidates.value = await fetchCandidatesPendingResponse()
     if (store.activeForm?.id) {
       results.value = await fetchAllResponses(store.activeForm.id)
     }
+    // Fetch the active campaign so the form name shows the correct campaign year
+    activeCampaign.value = await fetchFirstCampaign()
+
+    // Load the pass threshold from the exam configuration (overall_pass_mark)
+    if (activeCampaign.value?.id) {
+      try {
+        const thresholds = await fetchCampaignThresholds(activeCampaign.value.id)
+        if (thresholds.overall?.overall_pass_mark != null) {
+          draftThreshold.value = Number(thresholds.overall.overall_pass_mark)
+        }
+      } catch (e) {
+        console.error('Failed to load exam thresholds:', e)
+      }
+    }
+
     console.log('InterestAssessment: All data loaded, setting loading to false')
   } catch (error) {
     console.error('InterestAssessment: Failed to load:', error)
@@ -230,7 +272,6 @@ onMounted(async () => {
       <RecordResponseForm
         v-if="activeTab === 'record' && store.activeForm"
         :form="store.activeForm"
-        :candidates="candidates"
         :submitting="isSubmitting"
         @submit="handleSubmitResponse"
       />

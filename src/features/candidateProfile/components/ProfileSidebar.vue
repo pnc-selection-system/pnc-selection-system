@@ -19,19 +19,6 @@ const photoPreview = ref<string | null>(null)
 
 const statusConfig = computed(() => statusConfigs[props.candidate.status])
 
-function getBadgeType(status: CandidateStatus): 'success' | 'warning' | 'info' | 'danger' | 'primary' {
-  switch (status) {
-    case 'approved':
-    case 'assessed': return 'success'
-    case 'exam_done':
-    case 'investigating': return 'warning'
-    case 'rejected': return 'danger'
-    case 'on_hold': return 'primary'
-    case 'registered':
-    default: return 'info'
-  }
-}
-
 function handleStatusChange(status: CandidateStatus) {
   emit('updateStatus', status)
   showStatusDropdown.value = false
@@ -127,9 +114,16 @@ onUnmounted(() => {
 
     <!-- Status Badge -->
     <div class="text-center">
-      <BaseBadge :type="getBadgeType(candidate.status)" size="default">
-        Status: {{ statusConfig.label }}
-      </BaseBadge>
+      <span
+        class="inline-flex items-center rounded-md px-3 py-1 text-xs font-semibold ring-1 ring-inset"
+        :style="{
+          backgroundColor: statusConfig.bg,
+          color: statusConfig.text,
+          '--tw-ring-color': statusConfig.border,
+        }"
+      >
+        {{ statusConfig.label }}
+      </span>
       <p class="mt-2 text-sm text-slate-600">{{ candidate.organization }}</p>
     </div>
 

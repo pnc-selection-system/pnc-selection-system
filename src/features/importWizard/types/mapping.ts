@@ -29,7 +29,25 @@ export interface CommitSummary {
   imported: number
   skipped: number
   campaign: string
+  campaignName?: string
+  subjectName?: string
+  fileName?: string
   errors?: string[]
+}
+
+/** An entry from the import_exam_results history */
+export interface ImportHistoryEntry {
+  id: number
+  import_file_id: number
+  subject_id: number
+  subject_name: string
+  campaign_id: number
+  imported_by: string
+  total_rows: number
+  imported_rows: number
+  errored_rows: number
+  status: 'imported' | 'error'
+  created_at: string
 }
 
 /** Represents a subject loaded from exam configuration */

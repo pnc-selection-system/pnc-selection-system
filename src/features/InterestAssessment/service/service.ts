@@ -139,9 +139,13 @@ export async function cloneFormFromYear(_year: string): Promise<Question[]> {
   return []
 }
 
-export async function fetchCandidatesPendingResponse(): Promise<CandidateOption[]> {
+export async function fetchCandidatesPendingResponse(search?: string): Promise<CandidateOption[]> {
   try {
-    const { data } = await api.get<{ data: any[] }>('/candidates')
+    const params: Record<string, string> = {}
+    if (search && search.length >= 3) {
+      params.search = search
+    }
+    const { data } = await api.get<{ data: any[] }>('/candidates', { params })
     return (data.data ?? []).map((c: any) => ({
       id: String(c.id),
       candidateCode: c.code ?? `C-${String(c.id).padStart(4, '0')}`,
@@ -153,6 +157,11 @@ export async function fetchCandidatesPendingResponse(): Promise<CandidateOption[
   } catch {
     return []
   }
+}
+
+export async function searchCandidatesRemote(query: string): Promise<CandidateOption[]> {
+  if (!query || query.trim().length < 3) return []
+  return fetchCandidatesPendingResponse(query.trim())
 }
 
 export async function fetchAllResponses(formId?: string, search?: string): Promise<CandidateResult[]> {

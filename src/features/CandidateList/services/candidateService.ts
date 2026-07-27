@@ -76,6 +76,44 @@ export async function updateCandidateStatus(id: number, status: string): Promise
   return updateCandidate(id, { status })
 }
 
+export interface StatusHistoryEntry {
+  id: number
+  status: string
+  changed_by: string
+  changed_at: string
+}
+
+export interface CandidateAssessmentResult {
+  total_score: number
+  passed: boolean
+  form_name: string
+  pass_threshold: number
+  submitted_at: string | null
+  evaluated_by: string
+}
+
+/**
+ * Fetch the latest interest assessment result for a candidate
+ */
+export async function fetchCandidateAssessmentResult(candidateId: number): Promise<CandidateAssessmentResult | null> {
+  const { data } = await api.get<CandidateApiResponse<{
+    total_score: number
+    passed: boolean
+    form_name: string
+    pass_threshold: number
+    submitted_at: string | null
+  } | null>>(`/candidates/${candidateId}/assessment-result`)
+  return data.data
+}
+
+/**
+ * Fetch status history for a candidate
+ */
+export async function fetchCandidateStatusHistory(candidateId: number): Promise<StatusHistoryEntry[]> {
+  const { data } = await api.get<CandidateApiResponse<StatusHistoryEntry[]>>(`/candidates/${candidateId}/status-history`)
+  return data.data
+}
+
 /**
  * Upload an Excel/CSV file for candidate import
  * Returns parsed preview data

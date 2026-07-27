@@ -29,7 +29,7 @@ watch(() => props.provinceId, async (id) => {
 }, { immediate: true })
 
 function onProvinceChange(v: number | string | (string | number)[]) {
-  const id = v ? Number(v) : null
+  const id = v != null && v !== '' ? Number(v) : null
   emit('update:provinceId', id)
   emit('update:districtId', null)
 }

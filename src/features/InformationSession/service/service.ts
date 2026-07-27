@@ -11,15 +11,19 @@ export function fetchPageMeta(): PageMeta {
   }
 }
 
-export async function fetchProvinces(): Promise<LocationOption[]> {
+export async function fetchProvinces(campaignId?: number): Promise<LocationOption[]> {
   try {
-    const { data } = await api.get('/provinces')
+    const params: Record<string, number> = {}
+    if (campaignId) params.campaign_id = campaignId
+    const { data } = await api.get('/provinces', { params })
     return data.data ?? data ?? []
   } catch (error) {
     console.error('Error fetching provinces:', error)
     return []
   }
 }
+
+
 
 export async function fetchDistricts(province_id: number): Promise<LocationOption[]> {
   try {

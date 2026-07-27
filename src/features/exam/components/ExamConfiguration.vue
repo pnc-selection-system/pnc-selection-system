@@ -76,7 +76,11 @@ async function saveConfig() {
 
   if (!validate()) return
 
-  // Weight validation is handled in the SubjectsTable component
+  // Validate subject weights total 100%
+  if (!isValidWeight.value) {
+    saveError.value = `Weights must total 100% (currently ${totalWeight.value}%). Please adjust subject weights in the table above.`
+    return
+  }
 
   const result = await saveConfiguration({
     overallPassMark: overallPassMark.value,
@@ -119,64 +123,60 @@ function resetConfig() {
       </div>
     </div>
 
-    <!-- Table -->
-    <div class="overflow-hidden">
-      <table class="min-w-full table-fixed text-left text-sm">
-        <thead>
-          <tr class="border-b border-slate-100 bg-slate-50">
-            <th class="w-[35%] px-4 py-2.5 text-[0.6rem] font-semibold uppercase tracking-wider text-slate-400">Setting</th>
-            <th class="w-[65%] px-4 py-2.5 text-[0.6rem] font-semibold uppercase tracking-wider text-slate-400">Value</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr class="border-b border-slate-100 transition-colors duration-150 hover:bg-blue-50/30">
-            <td class="px-4 py-2 text-xs text-slate-600">Overall Pass Mark</td>
-            <td class="px-4 py-2">
-              <div class="inline-flex items-center gap-1.5">
-                <BaseInput
-                  :model-value="String(overallPassMark)"
-                  type="number"
-                  min="0"
-                  max="100"
-                  class="!w-20"
-                  @update:model-value="overallPassMark = Number($event)"
-                />
-                <span class="text-xs text-slate-400">%</span>
-              </div>
-              <p v-if="errors.overallPassMark" class="mt-1 text-xs text-rose-500">{{ errors.overallPassMark }}</p>
-            </td>
-          </tr>
-          <tr class="border-b border-slate-100 transition-colors duration-150 hover:bg-blue-50/30">
-            <td class="px-4 py-2 text-xs text-slate-600">Per-Subject Minimum</td>
-            <td class="px-4 py-2">
-              <div class="inline-flex items-center gap-1.5">
-                <BaseInput
-                  :model-value="String(perSubjectMin)"
-                  type="number"
-                  min="0"
-                  max="100"
-                  class="!w-20"
-                  @update:model-value="perSubjectMin = Number($event)"
-                />
-                <span class="text-xs text-slate-400">%</span>
-              </div>
-              <p v-if="errors.perSubjectMin" class="mt-1 text-xs text-rose-500">{{ errors.perSubjectMin }}</p>
-            </td>
-          </tr>
-          <tr class="border-b-0 transition-colors duration-150 hover:bg-blue-50/30">
-            <td class="px-4 py-2" colspan="2">
-              <label class="flex items-center gap-2 cursor-pointer">
-                <input
-                  v-model="mustPassEverySubject"
-                  type="checkbox"
-                  class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span class="text-xs text-slate-600">Must Pass Every Subject</span>
-              </label>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <!-- Form Fields -->
+    <div class="space-y-5 px-6 py-5">
+      <!-- Overall Pass Mark -->
+      <div>
+        <label class="mb-1.5 block text-xs font-medium text-slate-700">Overall Pass Mark</label>
+        <div class="relative">
+          <BaseInput
+            :model-value="String(overallPassMark)"
+            type="number"
+            min="0"
+            max="100"
+            class="!w-full pr-8"
+            @update:model-value="overallPassMark = Number($event)"
+          />
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+        </div>
+        <p v-if="errors.overallPassMark" class="mt-1 text-xs text-rose-500">{{ errors.overallPassMark }}</p>
+        <p v-else class="mt-1 text-xs text-slate-400">Minimum overall score required to pass the exam.</p>
+      </div>
+
+      <!-- Per-Subject Minimum -->
+      <div>
+        <label class="mb-1.5 block text-xs font-medium text-slate-700">Per-Subject Minimum</label>
+        <div class="relative">
+          <BaseInput
+            :model-value="String(perSubjectMin)"
+            type="number"
+            min="0"
+            max="100"
+            class="!w-full pr-8"
+            @update:model-value="perSubjectMin = Number($event)"
+          />
+          <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+        </div>
+        <p v-if="errors.perSubjectMin" class="mt-1 text-xs text-rose-500">{{ errors.perSubjectMin }}</p>
+        <p v-else class="mt-1 text-xs text-slate-400">Minimum score required for each individual subject.</p>
+      </div>
+
+      <!-- Must Pass Every Subject -->
+      <div class="border-t border-slate-100 pt-4">
+        <label class="flex items-center gap-3 cursor-pointer group">
+          <div class="relative flex items-center">
+            <input
+              v-model="mustPassEverySubject"
+              type="checkbox"
+              class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 transition-colors"
+            />
+          </div>
+          <div>
+            <span class="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">Must Pass Every Subject</span>
+            <p class="text-xs text-slate-400">If checked, failing any single subject results in an overall fail.</p>
+          </div>
+        </label>
+      </div>
     </div>
 
     <ExamConfigPreview

@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import type { Candidate, CandidateStatus } from '../types/index'
 import { statusConfigs } from '../types/index'
 import { useCandidateProfile } from '../service/service'
-import { getCachedCandidateProfile } from '@/composables/useRoutePrefetch'
+import { clearProfileCache, getCachedCandidateProfile } from '@/composables/useRoutePrefetch'
 import ProfileSidebar from '../components/ProfileSidebar.vue'
 import PersonalTab from '../components/PersonalTab.vue'
 import EducationTab from '../components/EducationTab.vue'
@@ -55,6 +55,8 @@ async function handleStatusUpdate(status: CandidateStatus) {
   if (candidate.value) {
     await updateCandidateStatus(candidate.value.id, status)
     candidate.value = { ...candidate.value, status }
+    // Update the profile cache so navigating away and back shows the new status
+    clearProfileCache(candidate.value.id)
   }
 }
 
@@ -70,10 +72,14 @@ function handlePhotoUpdate(photoUrl: string) {
   <div class="min-h-screen bg-slate-100 px-4 py-4 sm:px-6 lg:px-8">
     <div class="mx-auto max-w-[1200px] py-4">
       <div class="mb-3">
-        <h1 class="text-2xl font-semibold text-slate-900">
-          {{ candidate?.fullName ?? 'Candidate Profile' }}
-        </h1>
-        <p class="mt-1 text-sm text-slate-500">{{ candidate?.candidateCode }}</p>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-semibold text-slate-900">
+            {{ candidate?.fullName ?? 'Candidate Profile' }}
+          </h1>
+          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-300">
+            ID: {{ candidate?.studentId ?? '—' }}
+          </span>
+        </div>
       </div>
 
       <!-- Loading State -->

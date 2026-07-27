@@ -97,10 +97,15 @@ export function setNgoNameCache(cache: Record<number, string>) {
 
 /**
  * Normalize status value to ensure consistency.
- * Converts legacy "Register" (missing 'd') to "Registered".
+ * Converts legacy status values to their proper display form.
  */
 export function normalizeStatus(status: string): string {
-  return status === 'Register' ? 'Registered' : status
+  switch (status) {
+    case 'Register': return 'Registered'
+    case 'Pass Interest': return 'Pass Interest'
+    case 'Fail Interest': return 'Fail Interest'
+    default: return status
+  }
 }
 
 /**

@@ -126,13 +126,15 @@ watch(() => props.candidate, () => { activeTab.value = 'personal' })
 
 function statusBadgeClass(status: string): string {
   const map: Record<string, string> = {
-    'Registered': 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
+    'Registered': 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20',
     'Exam Done': 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20',
-    'Investigating': 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20',
-    'Assessed': 'bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/20',
+    'Investigating': 'bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/20',
+    'Assessed': 'bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20',
     'Approved': 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20',
     'Rejected': 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20',
     'On Hold': 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-600/20',
+    'Pass Interest': 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
+    'Fail Interest': 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20',
   }
   return map[status] || 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-600/20'
 }

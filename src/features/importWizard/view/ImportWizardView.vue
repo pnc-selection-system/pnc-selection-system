@@ -88,7 +88,6 @@ const validation = ref<ValidationResult | null>(null)
 const commitSummary = ref<CommitSummary | null>(null)
 const importFileId = ref<number | null>(null)
 const subjectRules = ref<SubjectRule[]>([])
-
 function persistWizardState() {
   saveCache({
     currentStep: currentStep.value,
@@ -152,7 +151,6 @@ async function handleCommit() {
 
   currentStep.value = 'commit'
   commitSummary.value = null
-
   commitSummary.value = await commitImport(importFileId.value, mappings.value, selectedSubjectId.value)
 }
 
@@ -164,6 +162,16 @@ function goToResults() {
     // silently ignore
   }
   router.push('/exam/results')
+}
+
+function handleStartNewImport() {
+  commitSummary.value = null
+  uploadedFile.value = null
+  mappings.value = []
+  validation.value = null
+  importFileId.value = null
+  subjectRules.value = []
+  currentStep.value = 'upload'
 }
 </script>
 
@@ -213,7 +221,14 @@ function goToResults() {
         @commit="handleCommit"
       />
 
-      <CommitStep v-else-if="currentStep === 'commit'" :summary="commitSummary" @done="goToResults" />
+      <CommitStep
+        v-else-if="currentStep === 'commit'"
+        :summary="commitSummary"
+        :subject-id="selectedSubjectId"
+        :campaign-id="selectedCampaignId"
+        @done="goToResults"
+        @start-new-import="handleStartNewImport"
+      />
     </div>
   </div>
 </template>
