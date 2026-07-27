@@ -49,14 +49,15 @@ const voteBadge: Record<VoteChoice, { icon: string; classes: string }> = {
             >
               {{ voteBadge[myVotes[candidate.id]]?.icon }} {{ myVotes[candidate.id] }}
             </span>
-          </span>
-          <span class="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+          </span>            <span class="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
             <span>votes {{ candidate.votesCast }}/{{ candidate.totalVoters }}</span>
-            <span
-              v-if="candidate.assessmentPassed && candidate.investigationRecommendation === 'Recommend'"
-              class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700"
-            >
-              Eligible
+            <span v-if="candidate.examScore != null" class="text-slate-300">·</span>
+            <span v-if="candidate.examScore != null" class="text-slate-500">
+              {{ candidate.examScore }}%
+            </span>
+            <span v-if="candidate.assessmentPercent != null" class="text-slate-300">·</span>
+            <span v-if="candidate.assessmentPercent != null" class="text-slate-500">
+              AS: {{ candidate.assessmentPercent }}%
             </span>
           </span>
         </span>

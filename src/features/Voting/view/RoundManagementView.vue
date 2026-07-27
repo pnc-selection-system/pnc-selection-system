@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import type { VotingRound } from '../types/round'
-import { statusLabels, statusBadges } from '../types/round'
+import { statusLabels } from '../types/round'
 import { fetchRounds, lockRound as lockRoundApi } from '../service/roundService'
 import RoundFormModal from '../components/RoundFormModal.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -11,6 +12,8 @@ import ErrorAlert from '@/components/ui/ErrorAlert.vue'
 import DataTableWrapper from '@/components/ui/DataTableWrapper.vue'
 import FormAction from '@/components/ui/FormAction.vue'
 import { formatDateShort } from '@/utils/date'
+
+const router = useRouter()
 
 const loading = ref(true)
 const error = ref('')
@@ -36,6 +39,10 @@ function openCreateModal() {
   showFormModal.value = true
 }
 
+function handleViewRound(round: VotingRound) {
+  router.push({ name: 'voting-selection', query: { round_id: round.id } })
+}
+
 function openEditModal(round: VotingRound) {
   editingRound.value = round
   showFormModal.value = true
@@ -51,7 +58,7 @@ function onSaved(round: VotingRound) {
 }
 
 async function handleLock(round: VotingRound) {
-  if (!confirm(`Lock "${round.name}"? This will close voting and finalize results.`)) return
+  if (!confirm(`Lock "${round.name}"? This will close the round.`)) return
   lockingId.value = round.id
   try {
     await lockRoundApi(round.id)
@@ -145,7 +152,7 @@ onMounted(() => loadRounds())
           <el-table-column label="Status" width="110">
             <template #default="{ row }">
               <BaseBadge
-                :type="row.status === 'Open' ? 'primary' : row.status === 'Scheduled' ? 'warning' : 'info'"
+                :type="row.status === 'Open' ? 'primary' : 'info'"
                 size="small"
               >
                 {{ statusLabels[row.status] }}
@@ -156,7 +163,9 @@ onMounted(() => loadRounds())
             <template #default="{ row }">
               <div class="flex items-center gap-1">
                 <FormAction
+                  :show-edit="row.status !== 'Closed'"
                   @edit="openEditModal(row)"
+                  @view="handleViewRound(row)"
                 />
                 <button
                   v-if="row.status === 'Open'"

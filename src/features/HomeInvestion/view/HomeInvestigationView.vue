@@ -211,7 +211,13 @@ async function handleSubmit() {
       )
     }
   } catch (e: any) {
-    const msg = e?.response?.data?.error || e?.message || 'Failed to submit investigation'
+    // Laravel validation errors: { message, errors: { field: [msgs] } }
+    const data = e?.response?.data
+    let msg = data?.message || data?.error || e?.message || 'Failed to submit investigation'
+    if (data?.errors) {
+      const fieldErrors = Object.values(data.errors).flat().join('; ')
+      if (fieldErrors) msg = fieldErrors
+    }
     syncError.value = msg
   } finally {
     submitting.value = false

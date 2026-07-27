@@ -75,8 +75,10 @@ async function loadRound(roundId: string) {
       errorMessage.value = 'Backend unavailable — showing sample data'
     }
   } catch (err: any) {
-    console.error('[Voting] Failed to load:', err)
-    errorMessage.value = err?.message ?? 'Failed to load voting data'
+    const msg = err?.message || 'Failed to load voting data'
+    console.error('[Voting] Failed to load:', msg, err?.response?.data)
+    errorMessage.value = msg
+    offlineMode.value = false
     shortlist.value = []
   } finally {
     loading.value = false

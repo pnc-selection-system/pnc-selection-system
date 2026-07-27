@@ -2,7 +2,9 @@
 import { ref, watch, computed } from 'vue'
 import type { VotingRound, VotingMethod } from '../types/round'
 import { createRound, updateRound } from '../service/roundService'
+import { fetchCampaigns } from '@/features/campaign/services/campaign'
 import { fetchProvinces, fetchDistricts } from '@/features/InformationSession/service/service'
+import type { Campaign } from '@/features/campaign/types'
 import type { LocationOption } from '@/features/InformationSession/types/session'
 import BaseModal from '@/components/base/BaseModal.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -22,6 +24,8 @@ const emit = defineEmits<{
 
 const saving = ref(false)
 const isEditing = ref(false)
+const campaigns = ref<Campaign[]>([])
+const activeCampaign = computed(() => campaigns.value.find((c) => c.status === 'Active'))
 const provinces = ref<LocationOption[]>([])
 const districts = ref<LocationOption[]>([])
 const loadingProvinces = ref(false)
@@ -50,6 +54,22 @@ const provinceOptions = computed(() =>
 const districtOptions = computed(() =>
   districts.value.map((d) => ({ value: d.id, label: d.name })),
 )
+
+async function loadCampaigns() {
+  try {
+    const data = await fetchCampaigns()
+    campaigns.value = data
+    // Auto-set campaign_id to active campaign
+    if (!props.round) {
+      const active = data.find((c) => c.status === 'Active')
+      if (active) {
+        form.value.campaign_id = active.id
+      }
+    }
+  } catch {
+    campaigns.value = []
+  }
+}
 
 async function loadProvinces() {
   loadingProvinces.value = true
@@ -95,6 +115,7 @@ watch(
   (val) => {
     if (val) {
       errors.value = {}
+      loadCampaigns()
       loadProvinces()
       if (props.round) {
         isEditing.value = true
@@ -206,14 +227,20 @@ function closeModal() {
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <BaseInput
-            v-model="form.campaign_id"
-            label="Campaign ID *"
-            type="number"
-            placeholder="Campaign ID"
-            name="campaign_id"
-            :disabled="isEditing"
-          />
+          <div class="space-y-1.5">
+            <label class="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400">Campaign</label>
+            <div
+              class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600"
+            >
+              <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+              <span v-if="activeCampaign" class="font-medium text-slate-800">
+                {{ activeCampaign.name }}
+              </span>
+              <span v-else class="text-slate-400">No active campaign found</span>
+            </div>
+          </div>
           <p v-if="errors.campaign_id" class="mt-1 text-xs text-red-500">{{ errors.campaign_id }}</p>
         </div>
         <div>

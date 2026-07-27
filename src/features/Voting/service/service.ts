@@ -19,6 +19,10 @@ export function isUsingMockData(): boolean {
   return _usingMockData
 }
 
+// ── In-memory cache for enriched candidate profiles ────────────────────
+// Avoids redundant API calls since the candidates endpoint already returns all profile data
+let candidateProfiles: Record<string, any> = {}
+
 // ── Mock fallback data (only candidates who passed assessment + investigation) ─
 // Used when the backend API is unreachable.
 const mockRounds: RoundInfo[] = [
@@ -115,6 +119,8 @@ export async function fetchRounds(): Promise<RoundInfo[]> {
   } catch {
     return delay(structuredClone(mockRounds))
   }
+
+  return []
 }
 
 // ── Page meta ───────────────────────────────────────────────────────────────
@@ -140,47 +146,75 @@ export async function fetchPageMeta(roundLabel: string): Promise<PageMeta> {
 }
 
 // ── Shortlist ───────────────────────────────────────────────────────────────
-// Only returns candidates who passed interest assessment AND home investigation.
-// Filtering is done server-side; client-side filter acts as a safety net.
+// Returns investigated candidates with full enriched profiles from the backend.
+// The backend already returns assessment scores, investigation summaries, etc.
 export async function fetchShortlist(): Promise<ShortlistCandidate[]> {
   try {
     const { data } = await api.get(`${BASE}/${ROUND_ID}/candidates`)
-    const candidates: any[] = data.data ?? []
+    const rawCandidates: any[] = data.data ?? []
     _usingMockData = false
 
-    // Safety net: only include candidates who passed interest assessment
-    // and have an approved home investigation recommendation.
-    // recommendation values from backend: 'Recommend' or 'Not Recommend'
-    const eligible = candidates.filter(
-      (c: any) =>
-        c.assessment_passed === true &&
-        c.investigation_recommendation === 'Recommend'
-    )
+    // Cache full candidate data for instant profile lookup
+    candidateProfiles = {}
+    rawCandidates.forEach((c: any) => {
+      candidateProfiles[String(c.id)] = c
+    })
 
-    return eligible.map((c: any) => ({
+    return rawCandidates.map((c: any) => ({
       id: String(c.id),
       name: `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim(),
       votesCast: c.my_vote ? 1 : 0,
       totalVoters: c.total_members ?? 7,
       assessmentPassed: c.assessment_passed === true,
       investigationRecommendation: c.investigation_recommendation,
+      // Enriched profile data
+      examScore: c.exam_score,
+      examRank: c.exam_rank,
+      assessmentPercent: c.assessment_percent,
+      investigationSummary: c.investigation_summary,
+      province: c.province,
+      ngo: c.ngo,
+      gender: c.gender,
+      phone: c.phone,
+      schoolName: c.school_name,
+      status: c.status,
+      myVote: c.my_vote ?? null,
     }))
-  } catch (err) {
-    console.warn('[Voting] API unavailable, using mock data:', getErrorMessage(err))
+  } catch (err: any) {
+    const errMsg = err?.response?.data?.message || err?.response?.statusText || err?.message || 'Unknown error'
+    const statusCode = err?.response?.status ? `(HTTP ${err.response.status})` : ''
+    console.warn('[Voting] API unavailable, using mock data:', errMsg, statusCode, err?.response?.data)
     _usingMockData = true
-    return delay(structuredClone(mockCandidates))
+    throw new Error(`API Error ${statusCode}: ${errMsg}`)
   }
 }
 
 // ── Consolidated profile ────────────────────────────────────────────────────
-
+// Uses cached data from fetchShortlist() — no extra API call needed!
 export async function fetchConsolidatedProfile(candidateId: string): Promise<ConsolidatedProfile> {
+  // Try cache first (populated by fetchShortlist)
+  const cached = candidateProfiles[candidateId]
+  if (cached) {
+    return {
+      candidateId: String(cached.id),
+      candidateName: `${cached.first_name ?? ''} ${cached.last_name ?? ''}`.trim(),
+      examScore: cached.exam_score ?? 0,
+      examRank: cached.exam_rank ?? 0,
+      assessmentPercent: cached.assessment_percent ?? 0,
+      investigationRecommendation: cached.investigation_recommendation === 'Recommend' ? 'Recommended' : 'Not recommended',
+      needIndex: 'Medium',
+      storyNotes: cached.investigation_summary ?? 'No notes available.',
+    }
+  }
+
+  // Fallback: try fetching just this candidate from the API
   try {
     const { data } = await api.get(`${BASE}/${ROUND_ID}/candidates`)
     const candidates: any[] = data.data ?? []
     const c = candidates.find((x: any) => String(x.id) === candidateId)
     if (c) {
       _usingMockData = false
+      candidateProfiles[candidateId] = c
       return {
         candidateId: String(c.id),
         candidateName: `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim(),
@@ -192,7 +226,6 @@ export async function fetchConsolidatedProfile(candidateId: string): Promise<Con
         storyNotes: c.investigation_summary ?? 'No notes available.',
       }
     }
-    // Fall through to mock
   } catch {
     // API failed, use mock
   }
@@ -273,8 +306,9 @@ export async function lockRound(): Promise<void> {
   try {
     await api.post(`${BASE}/${ROUND_ID}/lock`)
     _usingMockData = false
-  } catch (err) {
-    console.warn('[Voting] Lock API failed, using mock:', getErrorMessage(err))
+  } catch (err: any) {
+    const errMsg = err?.response?.data?.message || err?.response?.statusText || err?.message || 'Unknown error'
+    console.warn('[Voting] Lock API failed:', errMsg)
     await delay(undefined)
   }
 }

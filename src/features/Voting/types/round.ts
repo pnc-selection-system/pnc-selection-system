@@ -1,5 +1,5 @@
 export type VotingMethod = 'Majority' | 'Weighted'
-export type VotingRoundStatus = 'Scheduled' | 'Open' | 'Closed'
+export type VotingRoundStatus = 'Open' | 'Closed'
 
 export interface VotingRound {
   id: number
@@ -38,13 +38,11 @@ export interface RoundPayload {
 }
 
 export const statusLabels: Record<VotingRoundStatus, string> = {
-  Scheduled: 'Scheduled',
   Open: 'Open',
   Closed: 'Closed',
 }
 
 export const statusBadges: Record<VotingRoundStatus, { bg: string; text: string; dot: string }> = {
-  Scheduled: { bg: '#FEF3C7', text: '#D97706', dot: '#F59E0B' },
   Open: { bg: '#EFF6FF', text: '#2563EB', dot: '#3B82F6' },
   Closed: { bg: '#F3F4F6', text: '#6B7280', dot: '#9CA3AF' },
 }
