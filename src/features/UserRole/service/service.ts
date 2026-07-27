@@ -5,7 +5,8 @@
 
 import api from '@/plugins/axios'
 import type { User, NewUserInput } from '../types/user'
-import type { PermissionMatrix } from '../types/permission'
+import type { PermissionMatrix, RoleColumn } from '../types/permission'
+import { ROLE_COLUMNS } from '../types/permission'
 
 const BASE_URL = '/setup/users-roles'
 
@@ -59,7 +60,7 @@ async function resolveRoleId(roleName: string): Promise<number | null> {
     const res = await api.get(`${BASE_URL}/roles`)
     _rolesCache = extractData<{ id: number; name: string }[]>(res) ?? []
   }
-  return _rolesCache.find((r) => r.name === roleName)?.id ?? null
+  return _rolesCache.find((r) => r.name.toLowerCase() === roleName.toLowerCase())?.id ?? null
 }
 
 // ---------------------------------------------------------------------------
@@ -99,8 +100,13 @@ export const usersRolesService = {
     const payload: any = {
       name: input.name,
       email: input.email,
-      role_id: roleId,
       active: true, // Set user as active by default so they can login immediately
+    }
+    if (roleId) {
+      payload.role_id = roleId
+    } else {
+      // Send the role name so the backend can resolve it (case-insensitive)
+      payload.role = input.role
     }
     if (input.password) {
       payload.password = input.password
@@ -127,8 +133,20 @@ export const usersRolesService = {
   /** Fetch the permission matrix. */
   async getPermissionMatrix(): Promise<PermissionMatrix> {
     const res = await api.get(`${BASE_URL}/permission-matrix`)
-    const raw = extractData<any>(res) ?? res?.data?.data ?? { rows: [] }
+    const raw = extractData<any>(res) ?? res?.data?.data ?? { rows: [], roles: [] }
     return raw as PermissionMatrix
+  },
+
+  /** Toggle a single permission for a role. */
+  async togglePermission(permissionName: string, roleKey: RoleColumn, granted: boolean): Promise<void> {
+    const roleDef = ROLE_COLUMNS.find((r) => r.key === roleKey)
+    if (!roleDef) throw new Error(`Unknown role key: ${roleKey}`)
+
+    await api.post(`${BASE_URL}/permission-matrix/toggle`, {
+      permission_name: permissionName,
+      role_name: roleDef.name,
+      granted,
+    })
   },
 
   /** Fetch available roles (for dropdowns). */

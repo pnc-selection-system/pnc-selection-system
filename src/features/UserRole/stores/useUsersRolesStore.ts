@@ -2,7 +2,7 @@
 import { defineStore } from 'pinia'
 import { usersRolesService } from '../service/service'
 import type { User, NewUserInput } from '../types/user'
-import type { PermissionMatrix } from '../types/permission'
+import type { PermissionMatrix, RoleColumn } from '../types/permission'
 
 interface State {
   users: User[]
@@ -90,6 +90,17 @@ export const useUsersRolesStore = defineStore('usersRoles', {
       } catch (e) {
         if (target && prior) target.status = prior
         this.error = e instanceof Error ? e.message : 'Failed to deactivate user.'
+        throw e
+      }
+    },
+
+    async togglePermission(permissionName: string, roleKey: RoleColumn, granted: boolean) {
+      try {
+        await usersRolesService.togglePermission(permissionName, roleKey, granted)
+        // Refresh the matrix to reflect the change
+        await this.fetchMatrixOnly()
+      } catch (e) {
+        this.error = e instanceof Error ? e.message : 'Failed to update permission.'
         throw e
       }
     },
