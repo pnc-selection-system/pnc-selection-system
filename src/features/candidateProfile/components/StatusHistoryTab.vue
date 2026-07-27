@@ -13,6 +13,13 @@ interface StatusHistoryEntry {
   source: string
 }
 
+function formatDate(dateStr: string | null | undefined): string {
+  if (!dateStr) return ''
+  const date = new Date(dateStr)
+  if (isNaN(date.getTime())) return dateStr
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 // Generate status history based on the candidate's current status
 const statusTimeline = computed<StatusHistoryEntry[]>(() => {
   if (!props.candidate) return []
@@ -52,6 +59,52 @@ const statusTimeline = computed<StatusHistoryEntry[]>(() => {
 
   // Return in reverse chronological order (newest first)
   return history.reverse()
+})
+
+// Investigation-specific status timeline
+const investigationTimeline = computed<StatusHistoryEntry[]>(() => {
+  const inv = props.candidate
+  if (!inv?.investigationStatus) return []
+
+  const entries: StatusHistoryEntry[] = []
+
+  if (inv.investigationStatus === 'Submitted' || inv.investigationStatus === 'In Progress') {
+    entries.push({
+      status: 'in_progress',
+      label: 'Investigation in Progress',
+      date: '',
+      source: 'by Investigator',
+    })
+  }
+
+  if (inv.investigationSubmittedAt) {
+    entries.push({
+      status: 'submitted',
+      label: 'Investigation Submitted',
+      date: formatDate(inv.investigationSubmittedAt),
+      source: 'by Investigator',
+    })
+  }
+
+  if (inv.investigationApprovedAt) {
+    entries.push({
+      status: 'approved',
+      label: 'Investigation Approved',
+      date: formatDate(inv.investigationApprovedAt),
+      source: 'by Admin',
+    })
+  }
+
+  if (inv.investigationRejectedAt) {
+    entries.push({
+      status: 'rejected',
+      label: 'Investigation Rejected',
+      date: formatDate(inv.investigationRejectedAt),
+      source: 'by Admin',
+    })
+  }
+
+  return entries.reverse()
 })
 </script>
 
@@ -99,6 +152,50 @@ const statusTimeline = computed<StatusHistoryEntry[]>(() => {
               <span class="text-sm text-slate-500">{{ entry.date }}</span>
               <span class="text-sm text-slate-400">·</span>
               <span class="text-sm text-slate-400">{{ entry.source }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Investigation Timeline -->
+    <div v-if="investigationTimeline.length > 0" class="mt-8">
+      <h4 class="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <svg class="h-4 w-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Investigation Timeline
+      </h4>
+
+      <div class="relative">
+        <div class="absolute left-1 top-2 bottom-2 w-px bg-indigo-200"></div>
+
+        <div class="space-y-4">
+          <div
+            v-for="(entry, index) in investigationTimeline"
+            :key="'inv-' + index"
+            class="group relative flex items-start gap-4 pl-4"
+          >
+            <div
+              :class="[
+                'relative z-10 mt-1 h-2.5 w-2.5 rounded-full ring-2 ring-white transition-all',
+                entry.status === 'approved' ? 'bg-emerald-500 ring-emerald-100' :
+                entry.status === 'rejected' ? 'bg-red-500 ring-red-100' :
+                entry.status === 'submitted' ? 'bg-blue-500 ring-blue-100' :
+                'bg-slate-400',
+              ]"
+            ></div>
+
+            <div class="flex-1 pb-1">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-700">
+                  {{ entry.label }}
+                </span>
+                <span v-if="entry.date" class="text-sm text-slate-400">·</span>
+                <span v-if="entry.date" class="text-sm text-slate-500">{{ entry.date }}</span>
+                <span class="text-sm text-slate-400">·</span>
+                <span class="text-sm text-slate-400">{{ entry.source }}</span>
+              </div>
             </div>
           </div>
         </div>

@@ -20,16 +20,29 @@ watch(
   () => props.candidate,
   (c) => {
     if (c) {
-      editData.familySize = c.familySize?.toString() || ''
-      editData.monthlyIncome = c.monthlyIncome || ''
-      editData.occupation = c.occupation || ''
-      editData.housingType = c.housingType || ''
-      editData.hasDisability = c.hasDisability ? 'Yes' : 'No'
-      editData.disabilityType = c.disabilityType || ''
+      // Prefer general candidate data, fall back to home investigation data
+      editData.familySize = c.familySize?.toString() || c.investigationFamilySize?.toString() || ''
+      editData.monthlyIncome = c.monthlyIncome || c.investigationMonthlyIncome?.toString() || ''
+      editData.occupation = c.occupation || c.investigationOccupation || ''
+      editData.housingType = c.housingType || c.investigationHousingType || ''
+
+      // Disability: use investigation data first, then general candidate
+      const invDisability = c.investigationDisability
+      if (invDisability && invDisability !== 'None') {
+        editData.hasDisability = 'Yes'
+        editData.disabilityType = invDisability
+      } else if (invDisability === 'None') {
+        editData.hasDisability = 'No'
+        editData.disabilityType = ''
+      } else {
+        editData.hasDisability = c.hasDisability ? 'Yes' : 'No'
+        editData.disabilityType = c.disabilityType || ''
+      }
     }
   },
   { immediate: true }
 )
+
 </script>
 
 <template>
@@ -76,5 +89,6 @@ watch(
         placeholder="Describe disability"
       />
     </div>
+
   </div>
 </template>

@@ -29,6 +29,18 @@ export interface InvestigationFormData {
   findings: string
   recommendation: string
   reason: string
+  // Socioeconomic fields
+  familySize: number | null
+  monthlyIncome: number | null
+  occupation: string
+  housingType: string
+  disability: string
+  // Education fields
+  educationLevel: string
+  schoolName: string
+  major: string
+  graduationYear: string
+  ranking: string
 }
 
 export type AttachmentStatus = 'uploading' | 'completed' | 'pending' | 'error'

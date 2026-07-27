@@ -49,6 +49,8 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     return age
   }
 
+  const inv = api.home_investigation
+
   return {
     id: String(api.id),
     candidateCode: `C-${String(api.id).padStart(3, '0')}`,
@@ -66,6 +68,27 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     schoolName: api.school_name || '',
     examResult: null,
     examScore: undefined,
+    // Home investigation data
+    investigationFindings: inv?.findings || '',
+    investigationRecommendation: inv?.recommendation || '',
+    investigationReason: inv?.reason || '',
+    investigationStatus: inv?.status || null,
+    investigationObservations: inv?.observations || '',
+    investigationSubmittedAt: inv?.submitted_at || null,
+    investigationApprovedAt: inv?.approved_at || null,
+    investigationRejectedAt: inv?.rejected_at || null,
+    // Socioeconomic fields from home investigation
+    investigationFamilySize: inv?.family_size ?? null,
+    investigationMonthlyIncome: inv?.monthly_income != null ? Number(inv.monthly_income) : null,
+    investigationOccupation: inv?.occupation || null,
+    investigationHousingType: inv?.housing_type || null,
+    investigationDisability: inv?.disability || null,
+    // Education fields from home investigation
+    investigationEducationLevel: inv?.education_level || null,
+    investigationSchoolName: inv?.school_name || null,
+    investigationMajor: inv?.major || null,
+    investigationGraduationYear: inv?.graduation_year || null,
+    investigationRanking: inv?.ranking || null,
   }
 }
 

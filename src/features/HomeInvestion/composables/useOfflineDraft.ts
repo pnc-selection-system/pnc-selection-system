@@ -109,6 +109,16 @@ export function useOfflineDraft() {
       findings: data.findings,
       recommendation: data.recommendation,
       reason: data.reason,
+      familySize: data.familySize,
+      monthlyIncome: data.monthlyIncome,
+      occupation: data.occupation,
+      housingType: data.housingType,
+      disability: data.disability,
+      educationLevel: data.educationLevel,
+      schoolName: data.schoolName,
+      major: data.major,
+      graduationYear: data.graduationYear,
+      ranking: data.ranking,
     }
 
     if (!navigator.onLine) {
@@ -166,6 +176,16 @@ export function useOfflineDraft() {
       findings: data.findings,
       recommendation: data.recommendation,
       reason: data.reason,
+      familySize: data.familySize,
+      monthlyIncome: data.monthlyIncome,
+      occupation: data.occupation,
+      housingType: data.housingType,
+      disability: data.disability,
+      educationLevel: data.educationLevel,
+      schoolName: data.schoolName,
+      major: data.major,
+      graduationYear: data.graduationYear,
+      ranking: data.ranking,
     }
 
     if (!navigator.onLine) {

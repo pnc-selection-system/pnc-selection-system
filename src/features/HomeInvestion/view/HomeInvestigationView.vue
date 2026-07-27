@@ -44,7 +44,32 @@ const attachments = ref<AttachmentFile[]>([])
 const saving = ref(false)
 const submitting = ref(false)
 const syncError = ref<string | null>(null)
+const syncErrorDetails = ref<string[] | null>(null)
 let pendingIdCounter = 0
+
+/** Extract a human-readable error message from an Axios error */
+function extractError(e: any): { message: string; details: string[] } {
+  const responseData = e?.response?.data
+
+  // Laravel validation errors (422): { message, errors: { field: [msg, ...] } }
+  if (responseData?.errors) {
+    const fieldErrors = Object.values(responseData.errors)
+      .flat()
+      .filter(Boolean) as string[]
+    return {
+      message: responseData.message || 'Validation failed',
+      details: fieldErrors,
+    }
+  }
+
+  // Other API errors: { error: '...' }
+  if (responseData?.error) {
+    return { message: responseData.error, details: [] }
+  }
+
+  // Axios network error
+  return { message: e?.message || 'An unexpected error occurred', details: [] }
+}
 
 /** Count attachments that are still uploading or errored */
 const pendingUploadCount = computed(() =>
@@ -182,6 +207,7 @@ async function handleSaveDraft() {
   if (!formData.value) return
   saving.value = true
   syncError.value = null
+  syncErrorDetails.value = null
   try {
     const result = await offlineSaveDraft(formData.value)
     if (result) {
@@ -191,8 +217,9 @@ async function handleSaveDraft() {
       )
     }
   } catch (e: any) {
-    const msg = e?.response?.data?.error || e?.message || 'Failed to save draft'
-    syncError.value = msg
+    const { message, details } = extractError(e)
+    syncError.value = message
+    syncErrorDetails.value = details.length > 0 ? details : null
   } finally {
     saving.value = false
   }
@@ -202,6 +229,7 @@ async function handleSubmit() {
   if (!formData.value) return
   submitting.value = true
   syncError.value = null
+  syncErrorDetails.value = null
   try {
     const result = await offlineSubmit(formData.value)
     if (result) {
@@ -211,8 +239,9 @@ async function handleSubmit() {
       )
     }
   } catch (e: any) {
-    const msg = e?.response?.data?.error || e?.message || 'Failed to submit investigation'
-    syncError.value = msg
+    const { message, details } = extractError(e)
+    syncError.value = message
+    syncErrorDetails.value = details.length > 0 ? details : null
   } finally {
     submitting.value = false
   }
@@ -323,17 +352,27 @@ onMounted(async () => {
       </div>
       <!-- Error message bar -->
       <div v-if="!loading && syncError" class="mb-3">
-        <div class="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 shadow-sm">
-          <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span class="font-medium">{{ syncError }}</span>
-          <button
-            class="ml-auto flex items-center rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 shadow-sm transition-all hover:bg-red-100"
-            @click="syncError = null"
-          >
-            Dismiss
-          </button>
+        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 shadow-sm">
+          <div class="flex items-start gap-2.5">
+            <svg class="mt-0.5 h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div class="flex-1">
+              <span class="font-semibold">{{ syncError }}</span>
+              <ul v-if="syncErrorDetails" class="mt-1.5 space-y-1">
+                <li v-for="(detail, i) in syncErrorDetails" :key="i" class="flex items-start gap-1.5 text-red-600">
+                  <span class="mt-0.5">•</span>
+                  <span>{{ detail }}</span>
+                </li>
+              </ul>
+            </div>
+            <button
+              class="ml-2 flex items-center rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 shadow-sm transition-all hover:bg-red-100"
+              @click="syncError = null; syncErrorDetails = null"
+            >
+              Dismiss
+            </button>
+          </div>
         </div>
       </div>
 
