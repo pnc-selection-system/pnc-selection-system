@@ -5,38 +5,43 @@
     row-key="id"
     empty-text="No candidates found"
     empty-description="Try adjusting your search or filter criteria"
+    @row-click="(row) => $emit('row-click', row)"
   >
-    <el-table-column prop="candidate_no" label="ID" width="75" />
-    <el-table-column prop="fullName" label="Full Name" width="140" show-overflow-tooltip />
-    <el-table-column prop="fullName_KH" label="Name (KH)" width="115" show-overflow-tooltip />
-    <el-table-column prop="gender" label="Gender" width="80" align="center" />
-    <el-table-column prop="province" label="Province" width="120" show-overflow-tooltip />
-    <el-table-column prop="schoolName" label="School" width="190" show-overflow-tooltip />
-    <el-table-column prop="dateOfBirth" label="DOB" width="95" />
-    <el-table-column prop="phone" label="Phone" width="120" show-overflow-tooltip />
-    <el-table-column label="NGO Name" width="150" show-overflow-tooltip>
+    <el-table-column prop="candidate_no" label="ID" width="70" />
+    <el-table-column label="Candidate Info" width="350" show-overflow-tooltip>
+      <template #default="{ row }">
+        <div class="candidate-info">
+          <div class="info-name">{{ row.fullName }}</div>
+          <div class="info-kh">{{ row.fullName_KH }}</div>
+          <div class="info-meta">
+            <span class="meta-item">
+              <span class="meta-label">Gender:</span> {{ row.gender }}
+            </span>
+            <span class="meta-separator">•</span>
+            <span class="meta-item">
+              <span class="meta-label">DOB:</span> {{ row.dateOfBirth }}
+            </span>
+            <span class="meta-separator">•</span>
+            <span class="meta-item">
+              <span class="meta-label">Phone:</span>
+              <span v-if="row.phone" class="meta-value">{{ row.phone }}</span>
+              <span v-else class="meta-value meta-empty">---</span>
+            </span>
+          </div>
+        </div>
+      </template>
+    </el-table-column>
+    <el-table-column prop="province" label="Province" width="121" show-overflow-tooltip />
+    <el-table-column prop="schoolName" label="School" width="250" show-overflow-tooltip />
+    <el-table-column label="NGO Name" width="200" show-overflow-tooltip>
       <template #default="{ row }">
         <span class="text-slate-400" v-if="!row.ngo">---</span>
         <span v-else>{{ row.ngo }}</span>
       </template>
     </el-table-column>
-    <el-table-column label="Status" width="130" align="center" show-overflow-tooltip >
+    <el-table-column label="Status" width="200" align="center" show-overflow-tooltip >
       <template #default="{ row }">
-        <el-select
-          :model-value="row.status"
-          size="small"
-          class="status-select"
-          @click.stop
-          @update:model-value="$emit('update-status', { id: row.id, status: $event })"
-        >
-          <el-option label="Registered" value="Registered" />
-          <el-option label="Exam Done" value="Exam Done" />
-          <el-option label="Investigating" value="Investigating" />
-          <el-option label="Assessed" value="Assessed" />
-          <el-option label="Approved" value="Approved" />
-          <el-option label="Rejected" value="Rejected" />
-          <el-option label="On Hold" value="On Hold" />
-        </el-select>
+        <span :class="['status-badge', statusClass(row.status)]">{{ row.status }}</span>
       </template>
     </el-table-column>
   </DataTableWrapper>
@@ -49,38 +54,131 @@ import DataTableWrapper from '@/components/ui/DataTableWrapper.vue'
 defineProps<{ candidates: Candidate[]; loading: boolean }>()
 
 defineEmits<{
-  'update-status': [{ id: number; status: string }]
+  'row-click': [row: Candidate]
 }>()
+
+function statusClass(status: string): string {
+  const map: Record<string, string> = {
+    'Registered': 'status-registered',
+    'Exam Done': 'status-exam-done',
+    'Investigating': 'status-investigating',
+    'Assessed': 'status-assessed',
+    'Approved': 'status-approved',
+    'Rejected': 'status-rejected',
+    'On Hold': 'status-on-hold',
+    'Interest Assessment Fail': 'status-interest-assessment-fail',
+  }
+  return map[status] || ''
+}
 </script>
 
 <style scoped>
-.status-select {
-  width: 100%;
-}
-.status-select :deep(.el-select__wrapper) {
-  min-height: 26px;
-  padding: 0 8px;
-  font-size: 11px;
-  box-shadow: 0 0 0 1px #d1d5db inset;
-  border-radius: 4px;
-  transition: box-shadow 0.15s ease;
-}
-.status-select :deep(.el-select__wrapper:hover) {
-  box-shadow: 0 0 0 1px #93c5fd inset;
-}
-.status-select :deep(.el-select__wrapper.is-focused) {
-  box-shadow: 0 0 0 1px #60a5fa inset;
+.candidate-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
 }
 
-/* Smaller dropdown caret icon */
-.status-select :deep(.el-select__suffix) {
-  font-size: 9px;
+.info-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1e293b;
 }
-.status-select :deep(.el-select__caret) {
-  font-size: 9px;
+
+.info-kh {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 1px;
 }
-.status-select :deep(.el-select__suffix svg) {
-  width: 10px;
-  height: 10px;
+
+.info-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  font-size: 11px;
+  color: #475569;
+}
+
+.meta-item {
+  white-space: nowrap;
+}
+
+.meta-label {
+  color: #94a3b8;
+  margin-right: 1px;
+}
+
+.meta-value {
+  color: #334155;
+}
+
+.meta-empty {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.meta-separator {
+  color: #cbd5e1;
+  font-size: 10px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px inset;
+}
+
+.status-badge.status-registered {
+  color: #065f46;
+  background-color: #f0fdf4;
+  box-shadow: 0 0 0 1px #10b981 inset;
+}
+
+.status-badge.status-exam-done {
+  color: #92400e;
+  background-color: #fffbeb;
+  box-shadow: 0 0 0 1px #f59e0b inset;
+}
+
+.status-badge.status-investigating {
+  color: #1e40af;
+  background-color: #eff6ff;
+  box-shadow: 0 0 0 1px #3b82f6 inset;
+}
+
+.status-badge.status-assessed {
+  color: #5b21b6;
+  background-color: #f5f3ff;
+  box-shadow: 0 0 0 1px #8b5cf6 inset;
+}
+
+.status-badge.status-approved {
+  color: #064e3b;
+  background-color: #ecfdf5;
+  box-shadow: 0 0 0 1px #059669 inset;
+}
+
+.status-badge.status-rejected {
+  color: #991b1b;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 1px #ef4444 inset;
+}
+
+.status-badge.status-on-hold {
+  color: #475569;
+  background-color: #f8fafc;
+  box-shadow: 0 0 0 1px #94a3b8 inset;
+}
+
+.status-badge.status-interest-assessment-fail {
+  color: #991b1b;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 1px #ef4444 inset;
 }
 </style>

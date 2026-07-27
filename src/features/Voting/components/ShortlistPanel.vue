@@ -1,15 +1,22 @@
 <script setup lang="ts">
 import type { ShortlistCandidate } from '../types/candidate'
+import type { VoteChoice } from '../types/vote'
 
-defineProps<{
+const props = defineProps<{
   candidates: ShortlistCandidate[]
   selectedId?: string | null
-  votedIds: Set<string>
+  myVotes?: Record<string, VoteChoice>
 }>()
 
 const emit = defineEmits<{
   select: [candidate: ShortlistCandidate]
 }>()
+
+const voteBadge: Record<VoteChoice, { icon: string; classes: string }> = {
+  Approve: { icon: '✓', classes: 'bg-green-100 text-green-700 border-green-200' },
+  Reject: { icon: '✗', classes: 'bg-rose-100 text-rose-700 border-rose-200' },
+  Abstain: { icon: '○', classes: 'bg-slate-100 text-slate-500 border-slate-200' },
+}
 </script>
 
 <template>
@@ -28,15 +35,30 @@ const emit = defineEmits<{
         v-for="candidate in candidates"
         :key="candidate.id"
         type="button"
-        class="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50 rounded"
+        class="flex w-full items-center justify-between px-4 py-3 text-left transition-colors hover:bg-slate-50"
         :class="{ 'bg-blue-50/50': candidate.id === selectedId }"
         @click="emit('select', candidate)"
       >
-        <span>
-          <span class="block text-sm font-semibold text-slate-800">{{ candidate.name }}</span>
-          <span class="text-sm text-slate-400">
-            votes {{ candidate.votesCast }}/{{ candidate.totalVoters }}
-            <span v-if="votedIds.has(candidate.id)" class="text-green-600">✓</span>
+        <span class="min-w-0 flex-1">
+          <span class="flex items-center gap-2">
+            <span class="block truncate text-sm font-semibold text-slate-800">{{ candidate.name }}</span>
+            <span
+              v-if="myVotes?.[candidate.id]"
+              class="inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-medium"
+              :class="voteBadge[myVotes[candidate.id]]?.classes ?? ''"
+            >
+              {{ voteBadge[myVotes[candidate.id]]?.icon }} {{ myVotes[candidate.id] }}
+            </span>
+          </span>            <span class="mt-0.5 flex items-center gap-2 text-xs text-slate-400">
+            <span>votes {{ candidate.votesCast }}/{{ candidate.totalVoters }}</span>
+            <span v-if="candidate.examScore != null" class="text-slate-300">·</span>
+            <span v-if="candidate.examScore != null" class="text-slate-500">
+              {{ candidate.examScore }}%
+            </span>
+            <span v-if="candidate.assessmentPercent != null" class="text-slate-300">·</span>
+            <span v-if="candidate.assessmentPercent != null" class="text-slate-500">
+              AS: {{ candidate.assessmentPercent }}%
+            </span>
           </span>
         </span>
       </button>
