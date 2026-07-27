@@ -41,6 +41,18 @@ function mapFormData(raw: any): InvestigationFormData {
     findings: raw.findings || '',
     recommendation: raw.recommendation || '',
     reason: raw.reason || '',
+    // Socioeconomic fields
+    familySize: raw.familySize ?? null,
+    monthlyIncome: raw.monthlyIncome ?? null,
+    occupation: raw.occupation || '',
+    housingType: raw.housingType || '',
+    disability: raw.disability || '',
+    // Education fields
+    educationLevel: raw.educationLevel || '',
+    schoolName: raw.schoolName || '',
+    major: raw.major || '',
+    graduationYear: raw.graduationYear || '',
+    ranking: raw.ranking || '',
   }
 }
 
@@ -108,6 +120,16 @@ export async function saveDraft(data: InvestigationFormData): Promise<Investigat
     findings: data.findings,
     recommendation: data.recommendation,
     reason: data.reason,
+    familySize: data.familySize,
+    monthlyIncome: data.monthlyIncome,
+    occupation: data.occupation,
+    housingType: data.housingType,
+    disability: data.disability,
+    educationLevel: data.educationLevel,
+    schoolName: data.schoolName,
+    major: data.major,
+    graduationYear: data.graduationYear,
+    ranking: data.ranking,
   }
   const { data: response } = await api.put(`/home-investigation/candidates/${data.candidateId}/draft`, payload)
   return mapFormData(response)
@@ -123,6 +145,16 @@ export async function submitInvestigation(data: InvestigationFormData): Promise<
     findings: data.findings,
     recommendation: data.recommendation,
     reason: data.reason,
+    familySize: data.familySize,
+    monthlyIncome: data.monthlyIncome,
+    occupation: data.occupation,
+    housingType: data.housingType,
+    disability: data.disability,
+    educationLevel: data.educationLevel,
+    schoolName: data.schoolName,
+    major: data.major,
+    graduationYear: data.graduationYear,
+    ranking: data.ranking,
   }
   const { data: response } = await api.put(`/home-investigation/candidates/${data.candidateId}/submit`, payload)
   return mapFormData(response)

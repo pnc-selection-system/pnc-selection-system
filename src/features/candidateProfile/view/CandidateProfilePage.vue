@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import type { Candidate, CandidateStatus } from '../types/index'
 import { statusConfigs } from '../types/index'
 import { useCandidateProfile } from '../service/service'
-import { getCachedCandidateProfile } from '@/composables/useRoutePrefetch'
+import { getCachedCandidateProfile, clearProfileCache } from '@/composables/useRoutePrefetch'
 import ProfileSidebar from '../components/ProfileSidebar.vue'
 import PersonalTab from '../components/PersonalTab.vue'
 import EducationTab from '../components/EducationTab.vue'
@@ -58,10 +58,17 @@ async function handleStatusUpdate(status: CandidateStatus) {
   }
 }
 
-function handlePhotoUpdate(photoUrl: string) {
+async function handlePhotoUpdate(photoUrl: string) {
   if (candidate.value) {
-    updateCandidatePhoto(candidate.value.id, photoUrl)
-    candidate.value = { ...candidate.value, photoUrl }
+    const serverUrl = await updateCandidatePhoto(candidate.value.id, photoUrl)
+    if (serverUrl) {
+      // Clear the cached profile so the next page load fetches fresh data with the photo
+      clearProfileCache(candidate.value.id)
+      candidate.value = { ...candidate.value, photoUrl: serverUrl }
+    } else {
+      // Fallback to local preview if upload fails
+      candidate.value = { ...candidate.value, photoUrl }
+    }
   }
 }
 </script>

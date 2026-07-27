@@ -135,6 +135,190 @@ function onImageError(e: Event) {
           <StatusBadge :status="localData.currentStatus" />
         </div>
       </div>
+
+      <!-- Socioeconomic Fields (editable) -->
+      <div v-if="localData" class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 p-4">
+        <div>
+          <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Family Size
+          </label>
+          <input
+            type="number"
+            min="1"
+            class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all duration-200 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+            placeholder="Number of family members"
+            :value="localData.familySize"
+            :disabled="!canEdit"
+            @input="updateField('familySize', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : null)"
+          />
+        </div>
+        <div>
+          <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Monthly Income
+          </label>
+          <div class="relative">
+            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400">$</span>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-7 pr-3.5 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all duration-200 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+              placeholder="Enter monthly income"
+              :value="localData.monthlyIncome"
+              :disabled="!canEdit"
+              @input="updateField('monthlyIncome', ($event.target as HTMLInputElement).value ? Number(($event.target as HTMLInputElement).value) : null)"
+            />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Occupation
+          </label>
+          <input
+            type="text"
+            class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all duration-200 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+            placeholder="Enter occupation"
+            :value="localData.occupation"
+            :disabled="!canEdit"
+            @input="updateField('occupation', ($event.target as HTMLInputElement).value)"
+          />
+        </div>
+        <div>
+          <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Housing Type
+          </label>
+          <select
+            class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+            :value="localData.housingType"
+            :disabled="!canEdit"
+            @change="updateField('housingType', ($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">Select housing type...</option>
+            <option value="Owned">Owned</option>
+            <option value="Rented">Rented</option>
+            <option value="Living with family">Living with family</option>
+            <option value="Provided by employer">Provided by employer</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            Disability
+          </label>
+          <select
+            class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+            :value="localData.disability"
+            :disabled="!canEdit"
+            @change="updateField('disability', ($event.target as HTMLSelectElement).value)"
+          >
+            <option value="">Select disability status...</option>
+            <option value="None">None</option>
+            <option value="Physical">Physical</option>
+            <option value="Visual">Visual</option>
+            <option value="Hearing">Hearing</option>
+            <option value="Speech">Speech</option>
+            <option value="Intellectual">Intellectual</option>
+            <option value="Multiple">Multiple</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <!-- Education Fields -->
+        <div class="col-span-2 mt-2">
+          <div class="mb-3 flex items-center gap-2">
+            <div class="flex h-5 w-5 items-center justify-center rounded-md bg-amber-100">
+              <svg class="h-3 w-3 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+            </div>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">Education</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-4">
+            <div>
+              <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Education Level
+              </label>
+              <select
+                class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                :value="localData.educationLevel"
+                :disabled="!canEdit"
+                @change="updateField('educationLevel', ($event.target as HTMLSelectElement).value)"
+              >
+                <option value="">Select education level...</option>
+                <option value="High School">High School</option>
+                <option value="Associate Degree">Associate Degree</option>
+                <option value="Bachelor Degree">Bachelor Degree</option>
+                <option value="Master Degree">Master Degree</option>
+                <option value="Doctorate">Doctorate</option>
+                <option value="Vocational Training">Vocational Training</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                School Name
+              </label>
+              <input
+                type="text"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all duration-200 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                placeholder="Passerelles Numeriques Cambodia"
+                :value="localData.schoolName"
+                :disabled="!canEdit"
+                @input="updateField('schoolName', ($event.target as HTMLInputElement).value)"
+              />
+            </div>
+            <div>
+              <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Major
+              </label>
+              <select
+                class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                :value="localData.major"
+                :disabled="!canEdit"
+                @change="updateField('major', ($event.target as HTMLSelectElement).value)"
+              >
+                <option value="">Select major...</option>
+                <option value="Science">Science</option>
+                <option value="Society">Society</option>
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Graduation Year
+              </label>
+              <input
+                type="text"
+                maxlength="4"
+                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all duration-200 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                placeholder="YYYY"
+                :value="localData.graduationYear"
+                :disabled="!canEdit"
+                @input="updateField('graduationYear', ($event.target as HTMLInputElement).value)"
+              />
+            </div>
+            <div>
+              <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                Ranking
+              </label>
+              <select
+                class="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 outline-none transition-all duration-200 hover:border-slate-300 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                :value="localData.ranking"
+                :disabled="!canEdit"
+                @change="updateField('ranking', ($event.target as HTMLSelectElement).value)"
+              >
+                <option value="">Select ranking...</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Form Sections -->

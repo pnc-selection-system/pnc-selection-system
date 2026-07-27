@@ -38,6 +38,26 @@ export interface Candidate {
   evaluatedBy?: string
   evaluationDate?: string
   evaluationNotes?: string
+  // Home investigation data (from completed home investigation)
+  investigationFindings?: string
+  investigationRecommendation?: string
+  investigationReason?: string
+  investigationStatus?: string | null
+  investigationObservations?: string
+  investigationSubmittedAt?: string | null
+  investigationApprovedAt?: string | null
+  investigationRejectedAt?: string | null
+  investigationFamilySize?: number | null
+  investigationMonthlyIncome?: number | null
+  investigationOccupation?: string | null
+  investigationHousingType?: string | null
+  investigationDisability?: string | null
+  // Education fields from home investigation
+  investigationEducationLevel?: string | null
+  investigationSchoolName?: string | null
+  investigationMajor?: string | null
+  investigationGraduationYear?: string | null
+  investigationRanking?: string | null
 }
 
 export const statusConfigs: Record<CandidateStatus, { label: string; bg: string; text: string; border: string }> = {

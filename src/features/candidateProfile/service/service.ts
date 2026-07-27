@@ -1,3 +1,4 @@
+import api from '@/plugins/axios'
 import { getCandidate as apiGetCandidate, updateCandidateStatus as apiUpdateStatus } from '@/features/CandidateList/services/candidateService'
 import { fetchProvinces } from '@/features/CandidateList/services/provinceService'
 import type { CandidateApiData } from '@/features/CandidateList/types/api'
@@ -49,6 +50,8 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     return age
   }
 
+  const inv = api.home_investigation
+
   return {
     id: String(api.id),
     candidateCode: `C-${String(api.id).padStart(3, '0')}`,
@@ -57,6 +60,7 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     dateOfBirth: api.dob?.split('T')[0] ?? '',
     age: calculateAge(api.dob),
     phone: api.phone || '',
+    photoUrl: api.photo_url || undefined,
     province: provinceNameCache[api.province_id] || api.province || '',
     address: '',
     status: statusMap[api.status] || 'registered',
@@ -66,6 +70,27 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     schoolName: api.school_name || '',
     examResult: null,
     examScore: undefined,
+    // Home investigation data
+    investigationFindings: inv?.findings || '',
+    investigationRecommendation: inv?.recommendation || '',
+    investigationReason: inv?.reason || '',
+    investigationStatus: inv?.status || null,
+    investigationObservations: inv?.observations || '',
+    investigationSubmittedAt: inv?.submitted_at || null,
+    investigationApprovedAt: inv?.approved_at || null,
+    investigationRejectedAt: inv?.rejected_at || null,
+    // Socioeconomic fields from home investigation
+    investigationFamilySize: inv?.family_size ?? null,
+    investigationMonthlyIncome: inv?.monthly_income != null ? Number(inv.monthly_income) : null,
+    investigationOccupation: inv?.occupation || null,
+    investigationHousingType: inv?.housing_type || null,
+    investigationDisability: inv?.disability || null,
+    // Education fields from home investigation
+    investigationEducationLevel: inv?.education_level || null,
+    investigationSchoolName: inv?.school_name || null,
+    investigationMajor: inv?.major || null,
+    investigationGraduationYear: inv?.graduation_year || null,
+    investigationRanking: inv?.ranking || null,
   }
 }
 
@@ -97,11 +122,26 @@ export function useCandidateProfile() {
   }
 
   /**
-   * Update a candidate's photo
-   * Note: Requires a photo upload API endpoint to be implemented
+   * Upload a candidate's profile photo
    */
-  async function updateCandidatePhoto(_id: string, _photoUrl: string): Promise<void> {
-    // Photo upload not yet implemented via API
+  async function updateCandidatePhoto(id: string, photoDataUrl: string): Promise<string | null> {
+    try {
+      // Convert base64 data URL to a Blob/File
+      const response = await fetch(photoDataUrl)
+      const blob = await response.blob()
+      const file = new File([blob], `candidate-${id}-photo.${blob.type.split('/')[1] || 'jpg'}`, { type: blob.type })
+
+      const formData = new FormData()
+      formData.append('photo', file)
+
+      const { data } = await api.post(`/candidates/${id}/photo`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+
+      return data?.data?.photo_url || null
+    } catch {
+      return null
+    }
   }
 
   return {
