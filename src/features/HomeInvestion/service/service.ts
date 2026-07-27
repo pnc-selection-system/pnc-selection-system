@@ -75,6 +75,16 @@ export async function fetchCandidates(filters: CandidateFilters): Promise<Candid
   if (filters.dateTo) params.dateTo = filters.dateTo
 
   const { data: response } = await api.get('/home-investigation/candidates', { params })
+  api.get('/home-investigation/candidates')
+  .then((response) => {
+
+  })
+  .catch((error) => {
+
+  })
+  .finally(() => {
+    
+  })
   const candidatesRaw = response.data ?? response ?? []
   return Array.isArray(candidatesRaw) ? candidatesRaw.map(mapCandidate) : []
 }
