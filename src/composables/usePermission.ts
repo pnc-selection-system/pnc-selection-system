@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { useAuthStore } from '@/features/auth/store/authStore'
-import { mockRoles } from '@/features/UserRole/mock/rolesData'
+import { mockRoles } from '@/features/UserRoles/mock/rolesData'
 import { toMatrixRole, extractRoleName } from '@/utils/roles'
 
 export function usePermission() {

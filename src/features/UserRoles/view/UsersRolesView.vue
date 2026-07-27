@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { useUsersRolesStore } from '../stores/useUsersRolesStore'
+import { useUsersRolesStore } from '../stores/useUsersRolesStore.ts'
 
 import PageHeader from '../components/PageHeader.vue'
 import UserSearchBar from '../components/UserSearchBar.vue'

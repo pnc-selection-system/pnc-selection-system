@@ -12,7 +12,7 @@ import interestAssessmentRoutes from '@/features/InterestAssessment/routes'
 import homeInvestionRoutes from '@/features/HomeInvestion/view/routes'
 import votingRoutes from '@/features/Voting/view/routes'
 import reportExportRoutes from '@/features/reportExport/routes'
-import usersRolesRoutes from '@/features/UserRole/routes'
+import usersRolesRoutes from '@/features/UserRoles/routes'
 
 export const routes = [
   ...authRoutes,
