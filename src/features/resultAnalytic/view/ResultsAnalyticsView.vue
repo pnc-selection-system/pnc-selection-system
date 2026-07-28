@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import ToolbarActions from '../components/ToolbarActions.vue'
 import ScoreDistributionChart from '../components/ScoreDistributionChart.vue'
 import SummaryPanel from '../components/SummaryPanel.vue'
@@ -120,12 +121,26 @@ async function handleConfirmPublish() {
   isPublishDialogOpen.value = false
 }
 
+const route = useRoute()
+const router = useRouter()
+
 onMounted(async () => {
   const roundsData = await fetchRounds()
   rounds.value = roundsData
 
-  // Auto-select first round if none selected
-  if (roundsData.length > 0 && !store.currentRoundId) {
+  // Read campaign from query param (set by import wizard after commit)
+  const campaignFromQuery = route.query.campaign
+  const initialRoundId = store.currentRoundId
+
+  if (campaignFromQuery) {
+    // Find the round that matches this campaign ID
+    const matchingRound = roundsData.find((r) => r.id === String(campaignFromQuery))
+    if (matchingRound) {
+      store.setRound(matchingRound.id)
+    } else if (roundsData.length > 0 && !initialRoundId) {
+      store.setRound(roundsData[0].id)
+    }
+  } else if (roundsData.length > 0 && !initialRoundId) {
     store.setRound(roundsData[0].id)
   }
 
@@ -151,6 +166,11 @@ onMounted(async () => {
     distribution: distribution.value,
     rows: rows.value,
   })
+
+  // Clean up query param from URL so refreshes work normally
+  if (campaignFromQuery) {
+    router.replace({ query: {} })
+  }
 })
 
 watch(() => store.currentRoundId, async () => {

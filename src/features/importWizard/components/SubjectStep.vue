@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseSelect from '@/components/base/BaseSelect.vue'
+import type { SelectOption } from '@/components/base/BaseSelect.vue'
 import { fetchSubjects } from '@/features/exam/service/examSubjectService'
 import type { SubjectOption } from '../types/mapping'
 
@@ -16,6 +18,13 @@ const subjects = ref<SubjectOption[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 const selectedSubjectId = ref<number | null>(null)
+
+const subjectOptions = computed<SelectOption[]>(() =>
+  subjects.value.map((s) => ({
+    value: s.id,
+    label: `${s.name} — Max: ${s.maxScore}, Weight: ${s.weight}%`,
+  }))
+)
 
 async function loadSubjects() {
   if (!props.campaignId) {
@@ -104,19 +113,12 @@ onMounted(loadSubjects)
       </div>
 
       <!-- Subject dropdown -->
-      <div v-else class="relative max-w-md">
-        <select
+      <div v-else class="max-w-md">
+        <BaseSelect
           v-model="selectedSubjectId"
-          class="w-full appearance-none rounded-md border border-slate-200 px-3.5 py-2.5 text-sm text-slate-700 focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-100"
-        >
-          <option :value="null" disabled>Select a subject…</option>
-          <option v-for="subj in subjects" :key="subj.id" :value="subj.id">
-            {{ subj.name }} — Max: {{ subj.maxScore }}, Weight: {{ subj.weight }}%
-          </option>
-        </select>
-        <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none">
-          <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
+          :options="subjectOptions"
+          placeholder="Select a subject…"
+        />
       </div>
     </div>
 

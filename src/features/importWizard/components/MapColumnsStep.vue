@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
+import BaseSelect from '@/components/base/BaseSelect.vue'
+import type { SelectOption } from '@/components/base/BaseSelect.vue'
 import type { ColumnMapping, SystemField } from '../types/mapping'
 
 const props = defineProps<{
@@ -80,18 +82,13 @@ function updateMapping(index: number, value: SystemField) {
             <td class="px-5 py-2.5 font-medium text-slate-800">{{ mapping.fileColumn }}</td>
             <td class="px-5 py-2.5 text-slate-500">{{ mapping.sampleValue }}</td>
             <td class="px-5 py-2.5">
-              <div class="relative max-w-[280px]">
-                <select
-                  class="w-full appearance-none rounded-md border px-3 py-1.5 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-blue-100"
-                  :class="mapping.mappedTo === 'Ignore' ? 'border-slate-200 text-slate-500' : 'border-emerald-200 bg-emerald-50/50 text-slate-700'"
-                  :value="mapping.mappedTo"
-                  @change="updateMapping(globalIndex, ($event.target as HTMLSelectElement).value as SystemField)"
-                >
-                  <option v-for="field in systemFields" :key="field" :value="field">{{ field }}</option>
-                </select>
-                <svg class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none">
-                  <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
+              <div class="max-w-[280px]">
+                <BaseSelect
+                  :model-value="mapping.mappedTo"
+                  :options="systemFields as unknown as SelectOption[]"
+                  popper-class="mapping-select-popper"
+                  @update:model-value="(val) => updateMapping(globalIndex, val as SystemField)"
+                />
               </div>
             </td>
           </tr>
@@ -134,17 +131,13 @@ function updateMapping(index: number, value: SystemField) {
               <td class="px-5 py-2 font-mono text-xs text-slate-600">{{ mapping.fileColumn }}</td>
               <td class="px-5 py-2 text-xs text-slate-400">{{ mapping.sampleValue }}</td>
               <td class="px-5 py-2">
-                <div class="relative max-w-[280px]">
-                  <select
-                    class="w-full appearance-none rounded-md border border-slate-200 px-3 py-1.5 pr-8 text-sm text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                    :value="mapping.mappedTo"
-                    @change="updateMapping(globalIndex, ($event.target as HTMLSelectElement).value as SystemField)"
-                  >
-                    <option v-for="field in systemFields" :key="field" :value="field">{{ field }}</option>
-                  </select>
-                  <svg class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none">
-                    <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
+                <div class="max-w-[280px]">
+                  <BaseSelect
+                    :model-value="mapping.mappedTo"
+                    :options="systemFields as unknown as SelectOption[]"
+                    popper-class="mapping-select-popper"
+                    @update:model-value="(val) => updateMapping(globalIndex, val as SystemField)"
+                  />
                 </div>
               </td>
             </tr>
@@ -200,17 +193,13 @@ function updateMapping(index: number, value: SystemField) {
               <td class="px-5 py-2 text-sm text-slate-600">{{ mapping.fileColumn }}</td>
               <td class="px-5 py-2 text-sm text-slate-400">{{ mapping.sampleValue }}</td>
               <td class="px-5 py-2">
-                <div class="relative max-w-[280px]">
-                  <select
-                    class="w-full appearance-none rounded-md border border-slate-200 px-3 py-1.5 pr-8 text-sm text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                    :value="mapping.mappedTo"
-                    @change="updateMapping(globalIndex, ($event.target as HTMLSelectElement).value as SystemField)"
-                  >
-                    <option v-for="field in systemFields" :key="field" :value="field">{{ field }}</option>
-                  </select>
-                  <svg class="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none">
-                    <path d="M5 7.5 10 12.5 15 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
+                <div class="max-w-[280px]">
+                  <BaseSelect
+                    :model-value="mapping.mappedTo"
+                    :options="systemFields as unknown as SelectOption[]"
+                    popper-class="mapping-select-popper"
+                    @update:model-value="(val) => updateMapping(globalIndex, val as SystemField)"
+                  />
                 </div>
               </td>
             </tr>

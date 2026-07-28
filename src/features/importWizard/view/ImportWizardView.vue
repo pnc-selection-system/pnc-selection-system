@@ -158,10 +158,14 @@ function goToResults() {
   // Clear wizard cache so it starts fresh next time
   try {
     localStorage.removeItem(CACHE_KEY)
+    localStorage.removeItem('pnc_results_data')
   } catch {
     // silently ignore
   }
-  router.push('/exam/results')
+  router.push({
+    path: '/exam/results',
+    query: { campaign: selectedCampaignId.value ?? undefined },
+  })
 }
 
 function handleStartNewImport() {
