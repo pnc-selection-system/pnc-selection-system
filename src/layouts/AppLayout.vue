@@ -17,38 +17,9 @@ import AppSidebar from '@/components/layouts/AppSidebar.vue'
         style="pointer-events: auto; scroll-behavior: smooth;"
       >
         <div class="p-6 md:p-8" style="pointer-events: auto;">
-          <router-view v-slot="{ Component }">
-            <transition
-              name="page"
-            >
-              <keep-alive :include="['ExamConfigurationPage']">
-                <component :is="Component" />
-              </keep-alive>
-            </transition>
-          </router-view>
+          <router-view />
         </div>
       </main>
     </div>
   </div>
 </template>
-
-<style scoped>
-/* ── Page transition (fade + subtle slide) ────────────────────── */
-.page-enter-active {
-  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
-}
-
-.page-leave-active {
-  transition: opacity 0.18s ease-in, transform 0.18s ease-in;
-}
-
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-</style>

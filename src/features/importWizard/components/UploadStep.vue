@@ -33,8 +33,8 @@ function handleChange(e: Event) {
         <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
       </svg>
       <span class="text-sm text-slate-500">↓ Drop ZipGrade export here</span>
-      <span class="text-xs text-slate-400">.csv or .xlsx · max 10 MB</span>
-      <input type="file" accept=".csv,.xlsx" class="hidden" @change="handleChange" />
+      <span class="text-xs text-slate-400">.csv · .xlsx · .xls · max 10 MB</span>
+      <input type="file" accept=".csv,.xlsx,.xls" class="hidden" @change="handleChange" />
     </label>
   </div>
 </template>

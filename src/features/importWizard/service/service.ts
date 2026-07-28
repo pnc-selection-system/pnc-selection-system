@@ -171,11 +171,14 @@ export async function commitImport(
     }
   })
 
-  const response = await api.post('/exam-results/import/confirm', {
+  const payload = {
     import_file_id: importFileId,
     column_mapping: columnMapping,
     subject_id: subjectId,
-  })
+  }
+  console.log('Confirm payload:', JSON.stringify(payload))
+
+  const response = await api.post('/exam-results/import/confirm', payload)
 
   const result = response.data.data
 

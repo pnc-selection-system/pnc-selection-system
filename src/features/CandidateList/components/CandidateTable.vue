@@ -64,13 +64,16 @@ defineEmits<{
 function statusClass(status: string): string {
   const map: Record<string, string> = {
     'Registered': 'status-registered',
-    'Exam Done': 'status-exam-done',
+    'Exam Passed': 'status-exam-passed',
+    'Exam Fail': 'status-exam-fail',
+    'Absent': 'status-absent',
     'Investigating': 'status-investigating',
-    'Assessed': 'status-assessed',
+    'Interest Assessment Passed': 'status-interest-passed',
+    'Interest Assessment Fail': 'status-interest-fail',
+    'Investigated': 'status-investigated',
     'Approved': 'status-approved',
     'Rejected': 'status-rejected',
     'On Hold': 'status-on-hold',
-    'Interest Assessment Fail': 'status-interest-assessment-fail',
   }
   return map[status] || 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-600/20'
 }
@@ -139,27 +142,51 @@ function statusClass(status: string): string {
 }
 
 .status-badge.status-registered {
-  color: #065f46;
-  background-color: #f0fdf4;
-  box-shadow: 0 0 0 1px #10b981 inset;
+  color: #1e40af;
+  background-color: #dbeafe;
+  box-shadow: 0 0 0 1px #93c5fd inset;
 }
 
-.status-badge.status-exam-done {
-  color: #92400e;
-  background-color: #fffbeb;
-  box-shadow: 0 0 0 1px #f59e0b inset;
+.status-badge.status-exam-passed {
+  color: #1d4ed8;
+  background-color: #bfdbfe;
+  box-shadow: 0 0 0 1px #60a5fa inset;
+}
+
+.status-badge.status-exam-fail {
+  color: #dc2626;
+  background-color: #fee2e2;
+  box-shadow: 0 0 0 1px #fca5a5 inset;
+}
+
+.status-badge.status-absent {
+  color: #6b7280;
+  background-color: #f3f4f6;
+  box-shadow: 0 0 0 1px #d1d5db inset;
 }
 
 .status-badge.status-investigating {
-  color: #1e40af;
-  background-color: #eff6ff;
-  box-shadow: 0 0 0 1px #3b82f6 inset;
+  color: #6b21a8;
+  background-color: #f3e8ff;
+  box-shadow: 0 0 0 1px #c084fc inset;
 }
 
-.status-badge.status-assessed {
-  color: #5b21b6;
-  background-color: #f5f3ff;
-  box-shadow: 0 0 0 1px #8b5cf6 inset;
+.status-badge.status-interest-passed {
+  color: #065f46;
+  background-color: #d1fae5;
+  box-shadow: 0 0 0 1px #34d399 inset;
+}
+
+.status-badge.status-interest-fail {
+  color: #991b1b;
+  background-color: #fee2e2;
+  box-shadow: 0 0 0 1px #fca5a5 inset;
+}
+
+.status-badge.status-investigated {
+  color: #3730a3;
+  background-color: #e0e7ff;
+  box-shadow: 0 0 0 1px #818cf8 inset;
 }
 
 .status-badge.status-approved {
@@ -178,11 +205,5 @@ function statusClass(status: string): string {
   color: #475569;
   background-color: #f8fafc;
   box-shadow: 0 0 0 1px #94a3b8 inset;
-}
-
-.status-badge.status-interest-assessment-fail {
-  color: #991b1b;
-  background-color: #fef2f2;
-  box-shadow: 0 0 0 1px #ef4444 inset;
 }
 </style>

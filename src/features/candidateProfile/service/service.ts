@@ -30,9 +30,14 @@ export async function ensureProvinceCache(): Promise<void> {
 export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate {
   const statusMap: Record<string, CandidateStatus> = {
     'Registered': 'registered',
-    'Exam Done': 'exam_done',
+    'Exam Passed': 'exam_done',
+    'Assessed': 'interest_passed', // backward compat for old data
+    'Exam Fail': 'exam_fail',
+    'Absent': 'absent',
     'Investigating': 'investigating',
-    'Assessed': 'assessed',
+    'Investigated': 'investigated',
+    'Interest Assessment Passed': 'interest_passed',
+    'Interest Assessment Fail': 'interest_fail',
     'Approved': 'approved',
     'Rejected': 'rejected',
     'On Hold': 'on_hold',

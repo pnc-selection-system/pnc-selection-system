@@ -92,11 +92,6 @@ export const useCandidateStore = defineStore('candidate', {
     },
 
     async fetchCandidates() {
-      // Skip API call if we already have data (hydrated from sessionStorage on refresh)
-      if (this.candidates.length > 0) {
-        return
-      }
-
       this.loading = true
       this.error = null
       try {

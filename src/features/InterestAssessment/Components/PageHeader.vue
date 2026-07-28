@@ -2,12 +2,12 @@
 import type { PageMeta } from '../types/question'
 
 defineProps<{
-  meta: PageMeta
+  meta: PageMeta | null
 }>()
 </script>
 
 <template>
-  <div>
+  <div v-if="meta">
     <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-slate-400">
       {{ meta.breadcrumb.join(' / ') }}
     </p>

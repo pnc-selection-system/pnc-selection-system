@@ -57,7 +57,7 @@ const subjectKeys = computed<string[]>(() => {
           <td class="px-5 py-3">
             <span
               class="inline-block rounded px-2 py-0.5 text-xs font-medium"
-              :class="row.result === 'Pass' ? 'bg-green-50 text-green-700' : 'bg-rose-50 text-rose-700'"
+              :class="row.result === 'Pass' ? 'bg-blue-50 text-blue-700' : 'bg-red-50 text-red-700'"
             >
               {{ row.result }}
             </span>

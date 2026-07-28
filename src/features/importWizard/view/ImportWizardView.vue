@@ -156,7 +156,18 @@ async function handleCommit() {
 
   currentStep.value = 'commit'
   commitSummary.value = null
-  commitSummary.value = await commitImport(importFileId.value, mappings.value, selectedSubjectId.value)
+  try {
+    commitSummary.value = await commitImport(importFileId.value, mappings.value, selectedSubjectId.value)
+  } catch (error: any) {
+    const message = error?.response?.data?.message || error?.message || 'Import failed'
+    const details = error?.response?.data?.errors 
+      ? Object.entries(error.response.data.errors).map(([key, msgs]) => `${key}: ${(msgs as string[]).join(', ')}`).join('\n')
+      : ''
+    console.error('Commit failed:', error)
+    console.error('Full response:', JSON.stringify(error?.response?.data, null, 2))
+    alert(`Import failed: ${message}\n\n${details}`)
+    currentStep.value = 'validate'
+  }
 }
 
 function goToResults() {

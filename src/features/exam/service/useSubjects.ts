@@ -1,7 +1,6 @@
-import { ref, computed, watch, unref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import type { ExamSubjectApiData, RuleApiData } from '../types'
 import * as examSubjectService from './examSubjectService'
-import { useCacheFetch } from '@/composables/useCacheFetch'
 
 export interface Rule {
   id?: number
@@ -30,28 +29,27 @@ export function useSubjects(options?: UseSubjectsOptions) {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  // ---- Cache-backed fetch (reactive key — auto re-fetches on campaign switch) ----
-  const {
-    data: cachedData,
-    loading: cacheLoading,
-    error: cacheError,
-    refresh: loadSubjects,
-  } = useCacheFetch<Subject[]>(
-    () => (unref(currentCampaignId) ? `exam-subjects:${unref(currentCampaignId)}` : ''),
-    async () => {
-      const apiData = await examSubjectService.fetchSubjects(unref(currentCampaignId) ?? undefined)
-      return apiData.map(mapApiToSubject)
-    },
-    { ttl: 30_000 },
-  )
+  // ---- Direct fetch on mount ----
+  async function loadData() {
+    if (loading.value) return
+    loading.value = true
+    error.value = null
+    try {
+      const apiData = await examSubjectService.fetchSubjects()
+      subjects.value = apiData.map(mapApiToSubject)
+    } catch (err: any) {
+      const message = err?.response?.data?.message || err?.message || 'Failed to load subjects'
+      error.value = message
+      console.error('Failed to load subjects:', err)
+    } finally {
+      loading.value = false
+    }
+  }
 
-  // Sync cache data into the local mutable ref (useCacheFetch returns readonly refs)
-  watch(cachedData, (val) => {
-    subjects.value = val ? [...val] as Subject[] : []
-  }, { immediate: true })
+  onMounted(loadData)
 
-  watch(cacheLoading, (val) => { loading.value = val }, { immediate: true })
-  watch(cacheError, (val) => { error.value = val }, { immediate: true })
+  // Expose loadData as loadSubjects for external retry triggers
+  const loadSubjects = loadData
 
   const totalWeight = computed(() => subjects.value.reduce((sum, s) => sum + s.weight, 0))
   const isValidWeight = computed(() => totalWeight.value === 100)

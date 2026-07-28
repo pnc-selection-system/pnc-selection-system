@@ -1,4 +1,4 @@
-export type CandidateStatus = 'registered' | 'exam_done' | 'investigating' | 'assessed' | 'approved' | 'rejected' | 'on_hold' | 'pass_interest' | 'fail_interest'
+export type CandidateStatus = 'registered' | 'exam_done' | 'exam_fail' | 'absent' | 'assessed' | 'interest_passed' | 'interest_fail' | 'investigating' | 'investigated' | 'approved' | 'rejected' | 'on_hold' | 'pass_interest' | 'fail_interest'
 
 export type ExamResult = 'pass' | 'fail' | null
 
@@ -63,12 +63,17 @@ export interface Candidate {
 
 export const statusConfigs: Record<CandidateStatus, { label: string; bg: string; text: string; border: string }> = {
   registered: { label: 'Registered', bg: '#DBEAFE', text: '#1E40AF', border: '#BFDBFE' },
-  exam_done: { label: 'Exam done', bg: '#FEF3C7', text: '#92400E', border: '#FCD34D' },
+  exam_done: { label: 'Exam Passed', bg: '#BFDBFE', text: '#1D4ED8', border: '#93C5FD' },
+  exam_fail: { label: 'Exam Fail', bg: '#FEE2E2', text: '#DC2626', border: '#FECACA' },
+  absent: { label: 'Absent', bg: '#F1F5F9', text: '#6B7280', border: '#E5E7EB' },
   investigating: { label: 'Investigating', bg: '#F3E8FF', text: '#6B21A8', border: '#E9D5FF' },
+  investigated: { label: 'Investigated', bg: '#E0E7FF', text: '#3730A3', border: '#C7D2FE' },
   assessed: { label: 'Assessed', bg: '#CCFBF1', text: '#115E59', border: '#99F6E4' },
   approved: { label: 'Approved', bg: '#D1FAE5', text: '#065F46', border: '#A7F3D0' },
   rejected: { label: 'Rejected', bg: '#FEE2E2', text: '#991B1B', border: '#FECACA' },
   on_hold: { label: 'On Hold', bg: '#F1F5F9', text: '#334155', border: '#E2E8F0' },
+  interest_passed: { label: 'Interest Passed', bg: '#D1FAE5', text: '#065F46', border: '#A7F3D0' },
+  interest_fail: { label: 'Interest Fail', bg: '#FEE2E2', text: '#991B1B', border: '#FECACA' },
   pass_interest: { label: 'Pass Interest', bg: '#D1FAE5', text: '#065F46', border: '#A7F3D0' },
   fail_interest: { label: 'Fail Interest', bg: '#FEE2E2', text: '#991B1B', border: '#FECACA' },
 }

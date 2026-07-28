@@ -145,6 +145,8 @@ export async function fetchCandidatesPendingResponse(search?: string): Promise<C
     if (search && search.length >= 3) {
       params.search = search
     }
+    // Only show candidates who have passed the exam
+    params.status = 'Exam Passed'
     const { data } = await api.get<{ data: any[] }>('/candidates', { params })
     return (data.data ?? []).map((c: any) => ({
       id: String(c.id),

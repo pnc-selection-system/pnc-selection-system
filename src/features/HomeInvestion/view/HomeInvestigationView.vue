@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import PageHeader from '../components/PageHeader.vue'
 import CandidateDataTable from '../components/CandidateDataTable.vue'
 import InvestigationForm from '../components/InvestigationForm.vue'
-// import HomeInvestigationSkeleton from '../components/HomeInvestigationSkeleton.vue'
+import LoadingSkeleton from '../components/LoadingSkeleton.vue'
 import { useOfflineDraft } from '../composables/useOfflineDraft'
 import {
   fetchPageMeta,
@@ -280,8 +280,10 @@ onMounted(async () => {
     investigators.value = invs
     statuses.value = sts
     await loadCandidates()
+    loading.value = false
   } catch (err) {
     console.error('Failed to load home investigation data:', err)
+    loading.value = false
   }
 })
 </script>
@@ -295,7 +297,7 @@ onMounted(async () => {
       </div>
 
       <!-- Skeleton loading -->
-      <HomeInvestigationSkeleton v-if="loading" />
+      <LoadingSkeleton v-if="loading" type="detail" />
 
       <!-- Offline status bar -->
       <div v-if="!loading && !isOnline" class="mb-3">

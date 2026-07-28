@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Subject } from '../service/useSubjects'
 import { useSubjects } from '../service/useSubjects'
@@ -113,6 +113,16 @@ async function handleModalSave(data: { name: string; maxScore: number; weight: n
   }
 }
 
+const tableEmptyText = computed(() =>
+  currentCampaignId.value ? 'No subjects yet' : 'No subjects found'
+)
+
+const tableEmptyDescription = computed(() =>
+  currentCampaignId.value
+    ? 'Click "Add subject" to get started'
+    : 'Select a campaign to add subjects'
+)
+
 function getWeightBadgeType(weight: number): 'success' | 'warning' | 'info' | 'primary' | 'danger' {
   if (weight <= 0) return 'info'
   if (weight < 10) return 'warning'
@@ -213,13 +223,11 @@ function getWeightBadgeType(weight: number): 'success' | 'warning' | 'info' | 'p
     </Transition>
 
     <DataTableWrapper
-      v-if="currentCampaignId"
       :data="subjects"
       :loading="loading"
       :bordered="false"
-      empty-text="No subjects yet"
-      empty-description='Click "Add subject" to get started'
-    >
+      :empty-text="tableEmptyText"
+      :empty-description="tableEmptyDescription">
       <el-table-column label="Subject" min-width="180">
         <template #default="{ row }">
           <span class="text-xs text-slate-800">{{ row.name }}</span>
