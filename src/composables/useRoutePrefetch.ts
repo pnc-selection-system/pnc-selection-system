@@ -242,19 +242,6 @@ export function clearInfoSessionsPrefetch() {
 // ---------------------------------------------------------------------------
 const CANDIDATES_SESSION_KEY = 'candidates'
 
-function readCandidatesFromStorage(): { candidates: any[]; total: number } | null {
-  try {
-    const raw = sessionStorage.getItem(CANDIDATES_SESSION_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && Array.isArray(parsed.candidates)) {
-        return parsed
-      }
-    }
-  } catch {}
-  return null
-}
-
 function writeCandidatesToStorage(candidates: any[], total: number): void {
   try {
     sessionStorage.setItem(CANDIDATES_SESSION_KEY, JSON.stringify({ candidates, total }))
@@ -264,21 +251,15 @@ function writeCandidatesToStorage(candidates: any[], total: number): void {
 export function prefetchCandidateList(pinia: Pinia) {
   const store = useCandidateStore(pinia)
 
-  // Hydrate from sessionStorage if store is empty (e.g., after browser refresh)
-  if (store.candidates.length === 0 && !store.loading) {
-    const cached = readCandidatesFromStorage()
-    if (cached) {
-      store.candidates = cached.candidates
-      store.total = cached.total
-    }
-  }
+  // Hydrate from sessionStorage for instant display
+  store.hydrateFromStorage()
 
-  // Only fetch from API if still empty after hydration
-  if (store.candidates.length === 0 && !store.loading) {
-    return store.fetchCandidates().then(() => {
-      writeCandidatesToStorage(store.candidates, store.total)
-    })
-  }
+  // Fire background refresh to pick up any stale statuses — don't block navigation
+  store.fetchCandidates(true).then(() => {
+    writeCandidatesToStorage(store.candidates, store.total)
+  }).catch(() => {})
+
+  // Return immediately — don't block route transition
   return Promise.resolve()
 }
 

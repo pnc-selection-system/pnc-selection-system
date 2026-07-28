@@ -91,13 +91,18 @@ export const useCandidateStore = defineStore('candidate', {
       await this.fetchCandidates()
     },
 
-    async fetchCandidates() {
+    async fetchCandidates(force = false) {
       // Skip API call if we already have data (hydrated from sessionStorage on refresh)
-      if (this.candidates.length > 0) {
+      // and refresh is not forced.
+      if (!force && this.candidates.length > 0) {
         return
       }
 
-      this.loading = true
+      // Don't set loading spinner when refreshing in background with cached data already visible
+      const hasCachedData = this.candidates.length > 0
+      if (!hasCachedData) {
+        this.loading = true
+      }
       this.error = null
       try {
         // Name caches may already be populated by route pre-fetch — skip if so
