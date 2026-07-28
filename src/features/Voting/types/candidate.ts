@@ -6,6 +6,20 @@ export interface ShortlistCandidate {
   name: string
   votesCast: number
   totalVoters: number
+  assessmentPassed?: boolean
+  investigationRecommendation?: string
+  // Enriched profile data (returned by the backend candidates API)
+  examScore?: number | null
+  examRank?: number | null
+  assessmentPercent?: number | null
+  investigationSummary?: string
+  province?: string
+  ngo?: string
+  gender?: string
+  phone?: string
+  schoolName?: string
+  status?: string
+  myVote?: { decision: string; comment: string; voted_at: string } | null
 }
 
 export interface ConsolidatedProfile {

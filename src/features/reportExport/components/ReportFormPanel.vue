@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { ReportType, ReportFormat, reportTypeLabels, reportFormatLabels } from '../types'
 import type { GenerateReportPayload } from '../types'
 import { fetchCampaigns } from '@/features/campaign/services/campaign'
+import type { Campaign } from '@/features/campaign/types'
 
 const props = defineProps<{
   loading?: boolean
@@ -14,8 +15,8 @@ const emit = defineEmits<{
 
 const selectedType = ref<ReportType>(ReportType.FinalSelectedList)
 const selectedFormat = ref<ReportFormat>(ReportFormat.XLSX)
-const selectedCampaign = ref('')
-const campaigns = ref<string[]>([])
+const selectedCampaignId = ref<number>(0)
+const campaignOptions = ref<{ value: number; label: string }[]>([])
 const isLoadingCampaigns = ref(false)
 
 const reportTypeOptions = computed(() =>
@@ -35,17 +36,16 @@ const reportFormatOptions = computed(() =>
 async function loadCampaigns() {
   isLoadingCampaigns.value = true
   try {
-    const data = await fetchCampaigns()
-    const years = [...new Set(data.map((c) => String(c.year)))].sort().reverse()
-    campaigns.value = years
-    if (years.length > 0 && !selectedCampaign.value) {
-      selectedCampaign.value = years[0]
+    const data: Campaign[] = await fetchCampaigns()
+    campaignOptions.value = data.map((c) => ({
+      value: c.id,
+      label: `${c.name} (${c.year})`,
+    }))
+    if (data.length > 0 && !selectedCampaignId.value) {
+      selectedCampaignId.value = data[0].id
     }
   } catch {
-    // Fallback to current year
-    const thisYear = String(new Date().getFullYear())
-    campaigns.value = [thisYear]
-    selectedCampaign.value = thisYear
+    campaignOptions.value = []
   } finally {
     isLoadingCampaigns.value = false
   }
@@ -54,11 +54,13 @@ async function loadCampaigns() {
 loadCampaigns()
 
 function handleGenerate() {
-  if (!selectedCampaign.value) return
+  if (!selectedCampaignId.value) return
+  const campaign = campaignOptions.value.find((c) => c.value === selectedCampaignId.value)
   emit('generate', {
     type: selectedType.value,
     format: selectedFormat.value,
-    campaign: selectedCampaign.value,
+    campaign: campaign?.label || String(selectedCampaignId.value),
+    campaign_id: selectedCampaignId.value,
   })
 }
 </script>
@@ -79,8 +81,8 @@ function handleGenerate() {
 
       <div class="grid grid-cols-2 gap-4">
         <BaseSelect
-          v-model="selectedCampaign"
-          :options="campaigns"
+          v-model="selectedCampaignId"
+          :options="campaignOptions"
           label="Campaign"
           placeholder="Select campaign"
           :disabled="isLoadingCampaigns"

@@ -14,13 +14,12 @@ import AppSidebar from '@/components/layouts/AppSidebar.vue'
       <!-- Page Content -->
       <main
         class="flex-1 overflow-y-auto overflow-x-hidden relative focus:outline-none hide-scrollbar"
-        style="pointer-events: auto;"
+        style="pointer-events: auto; scroll-behavior: smooth;"
       >
         <div class="p-6 md:p-8" style="pointer-events: auto;">
           <router-view v-slot="{ Component }">
             <transition
               name="page"
-              mode="out-in"
             >
               <keep-alive :include="['ExamConfigurationPage']">
                 <component :is="Component" />

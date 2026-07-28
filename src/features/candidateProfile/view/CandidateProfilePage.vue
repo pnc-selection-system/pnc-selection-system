@@ -60,10 +60,17 @@ async function handleStatusUpdate(status: CandidateStatus) {
   }
 }
 
-function handlePhotoUpdate(photoUrl: string) {
+async function handlePhotoUpdate(photoUrl: string) {
   if (candidate.value) {
-    updateCandidatePhoto(candidate.value.id, photoUrl)
-    candidate.value = { ...candidate.value, photoUrl }
+    const serverUrl = await updateCandidatePhoto(candidate.value.id, photoUrl)
+    if (serverUrl) {
+      // Clear the cached profile so the next page load fetches fresh data with the photo
+      clearProfileCache(candidate.value.id)
+      candidate.value = { ...candidate.value, photoUrl: serverUrl }
+    } else {
+      // Fallback to local preview if upload fails
+      candidate.value = { ...candidate.value, photoUrl }
+    }
   }
 }
 </script>

@@ -35,17 +35,17 @@
         </div>
       </template>
     </el-table-column>
-    <el-table-column prop="province" label="Province" show-overflow-tooltip />
-    <el-table-column prop="schoolName" label="School" show-overflow-tooltip />
-    <el-table-column label="NGO" show-overflow-tooltip>
+    <el-table-column prop="province" label="Province" width="121" show-overflow-tooltip />
+    <el-table-column prop="schoolName" label="School" width="250" show-overflow-tooltip />
+    <el-table-column label="NGO Name" width="200" show-overflow-tooltip>
       <template #default="{ row }">
         <span class="text-slate-400" v-if="!row.ngo">---</span>
         <span v-else>{{ row.ngo }}</span>
       </template>
     </el-table-column>
-    <el-table-column label="Status" width="110" align="center" show-overflow-tooltip >
+    <el-table-column label="Status" width="200" align="center" show-overflow-tooltip >
       <template #default="{ row }">
-        <span class="inline-flex items-center rounded px-2.5 py-0.5 text-xs font-semibold" :class="statusBadgeClass(row.status)">{{ row.status }}</span>
+        <span :class="['status-badge', statusClass(row.status)]">{{ row.status }}</span>
       </template>
     </el-table-column>
   </DataTableWrapper>
@@ -61,17 +61,16 @@ defineEmits<{
   'row-click': [row: Candidate]
 }>()
 
-function statusBadgeClass(status: string): string {
+function statusClass(status: string): string {
   const map: Record<string, string> = {
-    'Registered': 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-600/20',
-    'Exam Done': 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20',
-    'Investigating': 'bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-600/20',
-    'Assessed': 'bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20',
-    'Approved': 'bg-green-50 text-green-700 ring-1 ring-inset ring-green-600/20',
-    'Rejected': 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20',
-    'On Hold': 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-600/20',
-    'Pass Interest': 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
-    'Fail Interest': 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20',
+    'Registered': 'status-registered',
+    'Exam Done': 'status-exam-done',
+    'Investigating': 'status-investigating',
+    'Assessed': 'status-assessed',
+    'Approved': 'status-approved',
+    'Rejected': 'status-rejected',
+    'On Hold': 'status-on-hold',
+    'Interest Assessment Fail': 'status-interest-assessment-fail',
   }
   return map[status] || 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-600/20'
 }
@@ -127,5 +126,63 @@ function statusBadgeClass(status: string): string {
 .meta-separator {
   color: #cbd5e1;
   font-size: 10px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px inset;
+}
+
+.status-badge.status-registered {
+  color: #065f46;
+  background-color: #f0fdf4;
+  box-shadow: 0 0 0 1px #10b981 inset;
+}
+
+.status-badge.status-exam-done {
+  color: #92400e;
+  background-color: #fffbeb;
+  box-shadow: 0 0 0 1px #f59e0b inset;
+}
+
+.status-badge.status-investigating {
+  color: #1e40af;
+  background-color: #eff6ff;
+  box-shadow: 0 0 0 1px #3b82f6 inset;
+}
+
+.status-badge.status-assessed {
+  color: #5b21b6;
+  background-color: #f5f3ff;
+  box-shadow: 0 0 0 1px #8b5cf6 inset;
+}
+
+.status-badge.status-approved {
+  color: #064e3b;
+  background-color: #ecfdf5;
+  box-shadow: 0 0 0 1px #059669 inset;
+}
+
+.status-badge.status-rejected {
+  color: #991b1b;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 1px #ef4444 inset;
+}
+
+.status-badge.status-on-hold {
+  color: #475569;
+  background-color: #f8fafc;
+  box-shadow: 0 0 0 1px #94a3b8 inset;
+}
+
+.status-badge.status-interest-assessment-fail {
+  color: #991b1b;
+  background-color: #fef2f2;
+  box-shadow: 0 0 0 1px #ef4444 inset;
 }
 </style>

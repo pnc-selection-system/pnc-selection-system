@@ -33,12 +33,14 @@ export interface GenerateReportPayload {
   type: ReportType
   format: ReportFormat
   campaign: string
+  campaign_id: number
 }
 
 export interface ReportApiResponse<T> {
   success: boolean
   message: string
   data: T
+  meta?: Record<string, unknown> | null
 }
 
 export const reportTypeLabels: Record<ReportType, string> = {

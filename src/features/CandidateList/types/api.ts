@@ -32,9 +32,44 @@ export interface CandidateApiData {
   gender: 'Male' | 'Female'
   dob: string
   phone: string | null
+  photo_url?: string | null
   status: string
   created_at: string
   updated_at: string
+  home_investigation?: HomeInvestigationApiData | null
+}
+
+/** Home investigation data returned from the candidate detail endpoint */
+export interface HomeInvestigationApiData {
+  id?: number
+  candidate_name?: string
+  campaign?: string
+  gender?: string
+  phone_number?: string
+  current_address?: string
+  assigned_investigator?: string
+  visit_date?: string | null
+  location?: string | null
+  observations?: string | null
+  findings?: string | null
+  recommendation?: string | null
+  reason?: string | null
+  status?: string | null
+  submitted_at?: string | null
+  approved_at?: string | null
+  rejected_at?: string | null
+  // Socioeconomic fields
+  family_size?: number | null
+  monthly_income?: number | null
+  occupation?: string | null
+  housing_type?: string | null
+  disability?: string | null
+  // Education fields
+  education_level?: string | null
+  school_name?: string | null
+  major?: string | null
+  graduation_year?: string | null
+  ranking?: string | null
 }
 
 /** Payload for creating/updating a candidate (snake_case for backend) */
