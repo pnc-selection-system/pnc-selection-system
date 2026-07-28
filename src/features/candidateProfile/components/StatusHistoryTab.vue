@@ -35,6 +35,8 @@ function mapStatusToLabel(apiStatus: string): { key: string; label: string } {
     'On Hold': 'on_hold',
     'Pass Interest': 'pass_interest',
     'Fail Interest': 'fail_interest',
+    'Selected': 'selected',
+    'Not Selected': 'not_selected',
   }
 
   const key = statusMap[apiStatus] || 'registered'

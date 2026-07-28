@@ -118,6 +118,7 @@ const { hasRole } = usePermission()
         </p>
         <SidebarMenuItem title="Voting Rounds" to="/decision/voting-rounds" badge="MGR" />
         <SidebarMenuItem title="Voting & Selection" to="/decision/voting-selection" badge="CMT" />
+        <SidebarMenuItem title="Results & Selection" to="/decision/results-management" badge="MGR" />
         <SidebarMenuItem title="Reports & Exports" to="/reports" badge="OFF" />
       </div>
     </div>

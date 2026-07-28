@@ -73,6 +73,7 @@ function statusClass(status: string): string {
     'Investigated': 'status-investigated',
     'Approved': 'status-approved',
     'Rejected': 'status-rejected',
+    'Selected': 'status-selected',
     'On Hold': 'status-on-hold',
   }
   return map[status] || 'bg-slate-50 text-slate-700 ring-1 ring-inset ring-slate-600/20'
@@ -199,6 +200,12 @@ function statusClass(status: string): string {
   color: #991b1b;
   background-color: #fef2f2;
   box-shadow: 0 0 0 1px #ef4444 inset;
+}
+
+.status-badge.status-selected {
+  color: #065f46;
+  background-color: #d1fae5;
+  box-shadow: 0 0 0 1px #34d399 inset;
 }
 
 .status-badge.status-on-hold {

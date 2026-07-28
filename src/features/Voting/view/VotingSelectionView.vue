@@ -35,6 +35,8 @@ const comment = ref('')
 const isLockDialogOpen = ref(false)
 const offlineMode = ref(false)
 const rounds = ref<RoundInfo[]>([])
+const pendingChoice = ref<VoteChoice | null>(null)
+const isSubmitting = ref(false)
 const currentRound = computed(() => rounds.value.find((r) => r.id === store.roundId))
 const currentTally = computed(() => (selectedId.value ? store.tallyOf(selectedId.value) : { approve: 0, reject: 0, abstain: 0 }))
 const currentOutcome = computed(() => (selectedId.value ? store.outcomeOf(selectedId.value) : 'Pending'))
@@ -91,6 +93,7 @@ async function loadRound(roundId: string) {
 async function selectCandidate(candidate: ShortlistCandidate) {
   selectedId.value = candidate.id
   comment.value = ''
+  pendingChoice.value = null
   profile.value = await fetchConsolidatedProfile(candidate.id)
   await store.loadCandidate(candidate.id)
   saveCache({
@@ -101,9 +104,25 @@ async function selectCandidate(candidate: ShortlistCandidate) {
   })
 }
 
-async function handleVote(choice: VoteChoice) {
-  if (!selectedId.value) return
-  await store.vote(selectedId.value, choice, comment.value)
+function handleSelect(choice: VoteChoice | null) {
+  pendingChoice.value = choice
+}
+
+async function handleSubmitVote() {
+  if (!selectedId.value || !pendingChoice.value || isSubmitting.value) return
+  isSubmitting.value = true
+  errorMessage.value = ''
+  try {
+    await store.vote(selectedId.value, pendingChoice.value, comment.value)
+    pendingChoice.value = null // clear pending after successful submit
+  } catch (err: any) {
+    const msg = err?.message || 'Failed to submit vote. Check console for details.'
+    console.error('[Voting] Vote submission failed:', msg)
+    errorMessage.value = msg
+    offlineMode.value = false
+  } finally {
+    isSubmitting.value = false
+  }
 }
 
 async function handleConfirmLock() {
@@ -224,9 +243,12 @@ onMounted(async () => {
             <CandidateStoryNotes :notes="profile.storyNotes" />
             <VoteActions
               :selected="currentVote"
+              :pending-choice="pendingChoice"
               v-model:comment="comment"
               :disabled="store.isLocked"
-              @vote="handleVote"
+              :submitting="isSubmitting"
+              @select="handleSelect"
+              @submit="handleSubmitVote"
             />
           </div>
 

@@ -43,6 +43,8 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     'On Hold': 'on_hold',
     'Pass Interest': 'pass_interest',
     'Fail Interest': 'fail_interest',
+    'Selected': 'selected',
+    'Not Selected': 'not_selected',
   }
 
   function calculateAge(dob: string): number {
@@ -76,8 +78,8 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     roles: [],
     requirements: [],
     schoolName: api.school_name || '',
-    examResult: null,
-    examScore: undefined,
+    examResult: api.exam_result ?? null,
+    examScore: api.exam_score ?? undefined,
     // Home investigation data
     investigationFindings: inv?.findings || '',
     investigationRecommendation: inv?.recommendation || '',
@@ -142,12 +144,14 @@ export function useCandidateProfile() {
       const formData = new FormData()
       formData.append('photo', file)
 
-      const { data } = await api.post(`/candidates/${id}/photo`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
+      // IMPORTANT: Don't set Content-Type manually — axios auto-sets it with the
+      // required multipart boundary when you pass FormData
+      const { data } = await api.post(`/candidates/${id}/photo`, formData)
 
       return data?.data?.photo_url || null
-    } catch {
+    } catch (err: any) {
+      const errMsg = err?.response?.data?.message || err?.response?.statusText || err?.message || 'Unknown error'
+      console.error('[PhotoUpload] Failed to upload photo:', errMsg)
       return null
     }
   }

@@ -32,11 +32,11 @@ const mockRounds: RoundInfo[] = [
 ]
 
 const mockCandidates: ShortlistCandidate[] = [
-  { id: '101', name: 'Sokha Nhem', votesCast: 5, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend' },
-  { id: '102', name: 'Dara Kunthea', votesCast: 7, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend' },
-  { id: '103', name: 'Rithy Serey', votesCast: 3, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend' },
-  { id: '104', name: 'Vannak Phalla', votesCast: 4, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend' },
-  { id: '105', name: 'Borey Raksmey', votesCast: 6, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend' },
+  { id: '101', name: 'Sokha Nhem', votesCast: 5, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend', status: 'Investigated' },
+  { id: '102', name: 'Dara Kunthea', votesCast: 7, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend', status: 'Investigated' },
+  { id: '103', name: 'Rithy Serey', votesCast: 3, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend', status: 'Investigated' },
+  { id: '104', name: 'Vannak Phalla', votesCast: 4, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend', status: 'Investigated' },
+  { id: '105', name: 'Borey Raksmey', votesCast: 6, totalVoters: 7, assessmentPassed: true, investigationRecommendation: 'Recommend', status: 'Investigated' },
 ]
 
 const mockProfiles: Record<string, ConsolidatedProfile> = {
@@ -181,11 +181,44 @@ export async function fetchShortlist(): Promise<ShortlistCandidate[]> {
       myVote: c.my_vote ?? null,
     }))
   } catch (err: any) {
-    const errMsg = err?.response?.data?.message || err?.response?.statusText || err?.message || 'Unknown error'
-    const statusCode = err?.response?.status ? `(HTTP ${err.response.status})` : ''
-    console.warn('[Voting] API unavailable, using mock data:', errMsg, statusCode, err?.response?.data)
+    // Backend is running but returned an API error (auth, permission, etc.) — throw it
+    if (err.response) {
+      const apiMsg = err.response?.data?.message || err.response?.statusText || 'Unknown server error'
+      console.error('[Voting] API rejected candidates request:', err.response.status, apiMsg)
+      throw new Error(apiMsg)
+    }
+    // Backend is unreachable (network error) — fall back to mock data
+    const errMsg = err?.message || 'Unknown error'
+    console.warn('[Voting] Backend unreachable, using mock data:', errMsg)
     _usingMockData = true
-    throw new Error(`API Error ${statusCode}: ${errMsg}`)
+
+    // Populate mock profiles cache for instant profile lookup
+    mockCandidates.forEach((c) => {
+      const profile = mockProfiles[c.id]
+      if (profile) {
+        candidateProfiles[c.id] = {
+          id: c.id,
+          first_name: c.name.split(' ')[0] ?? '',
+          last_name: c.name.split(' ').slice(1).join(' ') ?? '',
+          exam_score: profile.examScore,
+          exam_rank: profile.examRank,
+          assessment_percent: profile.assessmentPercent,
+          assessment_passed: true,
+          investigation_recommendation: 'Recommend',
+          investigation_summary: profile.storyNotes,
+          province: ['Kampong Thom', 'Phnom Penh', 'Battambang', 'Phnom Penh', 'Takeo'][parseInt(c.id) % 5],
+          ngo: ['WCF Cambodia', 'SCW', 'PSE', 'KAPE', 'Pour un Sourire d\'Enfant'][parseInt(c.id) % 5],
+          gender: c.id === '101' || c.id === '102' ? 'Female' : 'Male',
+          phone: '0' + (10 + parseInt(c.id)).toString().slice(1),
+          school_name: ['Preah Sisowath High School', 'Battambang High School', 'Kampong Thom High School', 'Phnom Penh High School', 'Takeo High School'][parseInt(c.id) % 5],
+          status: 'Investigated',
+          total_members: 7,
+          my_vote: null,
+        }
+      }
+    })
+
+    return delay(structuredClone(mockCandidates))
   }
 }
 
@@ -288,16 +321,25 @@ export async function castVote(candidateId: string, choice: VoteChoice, comment:
       _usingMockData = false
       return { approve: tally.approve ?? 0, reject: tally.reject ?? 0, abstain: tally.abstain ?? 0 }
     }
-  } catch {
-    // API failed, update mock
+  } catch (err: any) {
+    // Check if backend is reachable but returned an error (e.g. auth, validation, etc.)
+    if (err.response) {
+      // Backend is running but returned an error — show the real error message
+      const apiMsg = err.response?.data?.message || err.response?.statusText || 'Unknown server error'
+      console.error('[Voting] API rejected vote:', err.response.status, apiMsg, err.response?.data)
+      throw new Error(apiMsg)
+    }
+    // Backend is unreachable (network error) — fall back to mock data
+    console.warn('[Voting] Backend unreachable, vote stored in mock data only')
+    const current = mockTallies[candidateId] ?? { approve: 0, reject: 0, abstain: 0 }
+    const key = choice.toLowerCase() as keyof Tally
+    const updated = { ...current, [key]: current[key] + 1 }
+    mockTallies[candidateId] = updated
+    mockMyVotes[candidateId] = choice
+    return delay(updated)
   }
-  // Update mock tally locally
-  const current = mockTallies[candidateId] ?? { approve: 0, reject: 0, abstain: 0 }
-  const key = choice.toLowerCase() as keyof Tally
-  const updated = { ...current, [key]: current[key] + 1 }
-  mockTallies[candidateId] = updated
-  mockMyVotes[candidateId] = choice
-  return delay(updated)
+  // If we get here, API responded but no tally data — unexpected
+  throw new Error('Vote was submitted but server returned no tally data')
 }
 
 // ── Lock round ──────────────────────────────────────────────────────────────
@@ -327,5 +369,118 @@ export async function fetchMyVotes(): Promise<Record<string, VoteChoice>> {
     return mapped
   } catch {
     return delay(structuredClone(mockMyVotes))
+  }
+}
+
+// ── Results table (all candidates with tallies) ─────────────────────────────
+
+export interface TallyResult {
+  candidate_id: string
+  candidate_name: string
+  candidate_photo?: string
+  candidate_gender?: string
+  candidate_phone?: string
+  candidate_school?: string
+  candidate_province?: string
+  candidate_ngo?: string
+  candidate_status?: string
+  my_vote?: string | null
+  exam_score?: number | null
+  exam_rank?: number | null
+  assessment_percent?: number | null
+  assessment_passed?: boolean | null
+  investigation_recommendation?: string | null
+  investigation_summary?: string | null
+  approve: number
+  reject: number
+  abstain: number
+  total_cast: number
+  total_members: number
+  quorum_met: boolean
+  weighted_score: number
+}
+
+export interface TallyResponse {
+  round: {
+    id: string
+    name: string
+    status: string
+    voting_method: string
+    locked_at: string | null
+    total_members: number
+  }
+  quorum: {
+    quorum_required: number
+    total_voters: number
+    total_members: number
+    quorum_met: boolean
+  }
+  candidates: TallyResult[]
+}
+
+export async function fetchTallyResults(roundId?: string): Promise<TallyResponse> {
+  const id = roundId ?? ROUND_ID
+  try {
+    const { data } = await api.get(`${BASE}/${id}/tally`)
+    _usingMockData = false
+    return data.data as TallyResponse
+  } catch {
+    const mockData: TallyResponse = {
+      round: {
+        id: id,
+        name: `Round ${id}`,
+        status: 'Open',
+        voting_method: 'Majority',
+        locked_at: null,
+        total_members: 7,
+      },
+      quorum: {
+        quorum_required: 3,
+        total_voters: 5,
+        total_members: 7,
+        quorum_met: true,
+      },
+      candidates: Object.keys(mockTallies).map((cid) => {
+        const profile = mockProfiles[cid]
+        return {
+          candidate_id: cid,
+          candidate_name: mockCandidates.find(c => c.id === cid)?.name ?? 'Unknown',
+          candidate_photo: undefined,
+          candidate_gender: cid === '101' ? 'Female' : cid === '102' ? 'Female' : 'Male',
+          candidate_phone: '0' + (10 + parseInt(cid)).toString().slice(1),
+          candidate_school: ['Preah Sisowath High School', 'Battambang High School', 'Kampong Thom High School', 'Phnom Penh High School', 'Takeo High School'][parseInt(cid) % 5],
+          candidate_province: ['Kampong Thom', 'Phnom Penh', 'Battambang', 'Phnom Penh', 'Takeo'][parseInt(cid) % 5],
+          candidate_ngo: ['WCF Cambodia', 'SCW', 'PSE', 'KAPE', 'Pour un Sourire d\'Enfant'][parseInt(cid) % 5],
+          candidate_status: mockOutcomes[cid] === 'Selected' ? 'Selected' : mockOutcomes[cid] === 'Not selected' ? 'Not Selected' : 'Investigated',
+          my_vote: mockMyVotes[cid] ?? null,
+          exam_score: profile?.examScore ?? null,
+          exam_rank: profile?.examRank ?? null,
+          assessment_percent: profile?.assessmentPercent ?? null,
+          assessment_passed: (profile?.assessmentPercent ?? 0) >= 60,
+          investigation_recommendation: profile?.investigationRecommendation === 'Recommended' ? 'Recommend' : 'Not Recommend',
+          investigation_summary: profile?.storyNotes?.substring(0, 80) + '...' ?? null,
+          ...mockTallies[cid],
+          total_cast: mockTallies[cid].approve + mockTallies[cid].reject + mockTallies[cid].abstain,
+          total_members: 7,
+          quorum_met: true,
+          weighted_score: 0,
+        }
+      }),
+    }
+    return delay(mockData)
+  }
+}
+
+// ── Update candidate status (Select / Reject) ───────────────────────────────
+
+export async function updateCandidateStatus(candidateId: string, status: 'Selected' | 'Not Selected', roundId?: string): Promise<void> {
+  const id = roundId ?? ROUND_ID
+  try {
+    await api.put(`${BASE}/${id}/candidates/${candidateId}/status`, { status })
+    _usingMockData = false
+  } catch (err: any) {
+    const errMsg = err?.response?.data?.message || err?.response?.statusText || err?.message || 'Unknown error'
+    console.warn('[Voting] Status update failed:', errMsg)
+    throw new Error(errMsg)
   }
 }

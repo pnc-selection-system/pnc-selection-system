@@ -1,4 +1,4 @@
-export type CandidateStatus = 'registered' | 'exam_done' | 'exam_fail' | 'absent' | 'assessed' | 'interest_passed' | 'interest_fail' | 'investigating' | 'investigated' | 'approved' | 'rejected' | 'on_hold' | 'pass_interest' | 'fail_interest'
+export type CandidateStatus = 'registered' | 'exam_done' | 'exam_fail' | 'absent' | 'assessed' | 'interest_passed' | 'interest_fail' | 'investigating' | 'investigated' | 'approved' | 'rejected' | 'selected' | 'not_selected' | 'on_hold' | 'pass_interest' | 'fail_interest'
 
 export type ExamResult = 'pass' | 'fail' | null
 
@@ -76,6 +76,8 @@ export const statusConfigs: Record<CandidateStatus, { label: string; bg: string;
   interest_fail: { label: 'Interest Fail', bg: '#FEE2E2', text: '#991B1B', border: '#FECACA' },
   pass_interest: { label: 'Pass Interest', bg: '#D1FAE5', text: '#065F46', border: '#A7F3D0' },
   fail_interest: { label: 'Fail Interest', bg: '#FEE2E2', text: '#991B1B', border: '#FECACA' },
+  selected: { label: 'Selected', bg: '#D1FAE5', text: '#065F46', border: '#34D399' },
+  not_selected: { label: 'Not Selected', bg: '#FEE2E2', text: '#991B1B', border: '#FCA5A5' },
 }
 
 export function formatDate(dateStr: string): string {

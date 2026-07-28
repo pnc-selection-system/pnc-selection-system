@@ -34,6 +34,8 @@ export interface CandidateApiData {
   phone: string | null
   photo_url?: string | null
   status: string
+  exam_score?: number | null
+  exam_result?: string | null
   created_at: string
   updated_at: string
   home_investigation?: HomeInvestigationApiData | null

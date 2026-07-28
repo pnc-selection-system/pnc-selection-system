@@ -25,6 +25,17 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  {
+    path: '/decision/results-management',
+    component: AppLayout,
+    children: [
+      {
+        path: '',
+        name: 'results-management',
+        component: () => import('./ResultsManagementView.vue'),
+      },
+    ],
+  },
 ]
 
 export default routes

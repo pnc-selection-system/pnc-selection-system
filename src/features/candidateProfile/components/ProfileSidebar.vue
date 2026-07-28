@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import type { Candidate, CandidateStatus } from '../types/index'
+import { ref, computed } from 'vue'
+import type { Candidate } from '../types/index'
 import { statusConfigs } from '../types/index'
 
 const props = defineProps<{
@@ -8,27 +8,13 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'updateStatus', status: CandidateStatus): void
   (e: 'updatePhoto', photoUrl: string): void
 }>()
 
-const showStatusDropdown = ref(false)
-const dropdownRef = ref<HTMLElement | null>(null)
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const photoPreview = ref<string | null>(null)
 
 const statusConfig = computed(() => statusConfigs[props.candidate.status])
-
-function handleStatusChange(status: CandidateStatus) {
-  emit('updateStatus', status)
-  showStatusDropdown.value = false
-}
-
-function handleClickOutside(event: MouseEvent) {
-  if (dropdownRef.value && !dropdownRef.value.contains(event.target as Node)) {
-    showStatusDropdown.value = false
-  }
-}
 
 function triggerFileInput() {
   fileInputRef.value?.click()
@@ -49,14 +35,6 @@ function handlePhotoUpload(event: Event) {
     reader.readAsDataURL(file)
   }
 }
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
 </script>
 
 <template>
@@ -127,42 +105,6 @@ onUnmounted(() => {
       <p class="mt-2 text-sm text-slate-600">{{ candidate.organization }}</p>
     </div>
 
-    <!-- Change Status Button -->
-    <div ref="dropdownRef" class="relative mt-4">
-      <button
-        class="flex w-full items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-        @click="showStatusDropdown = !showStatusDropdown"
-      >
-        Change status
-        <svg
-          class="h-4 w-4 text-slate-400"
-          :class="{ 'rotate-180': showStatusDropdown }"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-        </svg>
-      </button>
 
-      <!-- Dropdown -->
-      <div
-        v-if="showStatusDropdown"
-        class="absolute left-0 right-0 top-full z-10 mt-1 rounded border border-slate-200 bg-white shadow-lg"
-      >
-        <button
-          v-for="(config, status) in statusConfigs"
-          :key="status"
-          class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50"
-          @click="handleStatusChange(status as CandidateStatus)"
-        >
-          <span
-            class="inline-block h-2 w-2 rounded-full"
-            :style="{ backgroundColor: config.text }"
-          />
-          {{ config.label }}
-        </button>
-      </div>
-    </div>
   </div>
 </template>
