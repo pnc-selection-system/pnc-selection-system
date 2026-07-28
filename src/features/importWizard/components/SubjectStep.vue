@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import BaseButton from '@/components/base/BaseButton.vue'
 import { fetchSubjects } from '@/features/exam/service/examSubjectService'
+import { fetchCampaigns } from '@/features/campaign/services/campaign'
+import { CampaignStatus } from '@/enums'
 import type { SubjectOption } from '../types/mapping'
+import type { Campaign } from '@/features/campaign/types'
 
 const props = defineProps<{
   campaignId?: number | null
@@ -17,8 +20,35 @@ const loading = ref(true)
 const error = ref<string | null>(null)
 const selectedSubjectId = ref<number | null>(null)
 
+/**
+ * Find the active campaign from the server.
+ * This is the authoritative source — ignores whatever the parent passes
+ * because the parent may pass a stale/wrong campaignId.
+ */
+async function resolveCampaignId(): Promise<number | null> {
+  try {
+    const campaigns = await fetchCampaigns()
+    // 1. Prefer the actively-running campaign
+    const active = campaigns.find((c: Campaign) => c.status === CampaignStatus.Active)
+    if (active) return active.id
+    // 2. Fallback to first campaign in the list
+    if (campaigns.length > 0) return campaigns[0].id
+  } catch {
+    console.error('[SubjectStep] Failed to fetch campaigns')
+  }
+  // 3. Last resort: use whatever the parent passed
+  if (props.campaignId) return props.campaignId
+  return null
+}
+
 async function loadSubjects() {
-  if (!props.campaignId) {
+  console.log('[SubjectStep] loadSubjects called, campaignId prop:', props.campaignId)
+
+  const id = await resolveCampaignId()
+  console.log('[SubjectStep] Resolved campaign ID:', id)
+
+  if (!id) {
+    console.log('[SubjectStep] No campaign available, clearing subjects')
     subjects.value = []
     loading.value = false
     return
@@ -27,18 +57,26 @@ async function loadSubjects() {
   loading.value = true
   error.value = null
   try {
-    const apiSubjects = await fetchSubjects(props.campaignId)
+    console.log('[SubjectStep] Fetching subjects for campaign ID:', id)
+    const apiSubjects = await fetchSubjects(id)
+    console.log('[SubjectStep] API returned', apiSubjects?.length ?? 0, 'subjects')
+    if (apiSubjects?.length > 0) {
+      console.log('[SubjectStep] First subject:', JSON.stringify(apiSubjects[0]))
+    }
     subjects.value = apiSubjects.map((s) => ({
       id: s.id,
       name: s.name,
       maxScore: Number(s.max_score),
       weight: Number(s.weight),
     }))
+    console.log('[SubjectStep] Mapped', subjects.value.length, 'subjects')
   } catch (err) {
+    console.log('[SubjectStep] Error fetching subjects:', err)
     error.value = 'Failed to load subjects from exam configuration.'
     console.error(err)
   } finally {
     loading.value = false
+    console.log('[SubjectStep] Done loading, subjects count:', subjects.value.length)
   }
 }
 
@@ -50,11 +88,10 @@ function handleProceed() {
   }
 }
 
+// Watch campaignId AND auto-resolve active campaign when missing
 watch(() => props.campaignId, () => {
   loadSubjects()
 }, { immediate: true })
-
-onMounted(loadSubjects)
 </script>
 
 <template>
@@ -101,6 +138,16 @@ onMounted(loadSubjects)
       <div v-else-if="subjects.length === 0" class="rounded-md border border-dashed border-amber-200 bg-amber-50 px-4 py-4 text-center">
         <p class="text-sm text-amber-700">No subjects found in exam configuration.</p>
         <p class="mt-1 text-xs text-amber-500">Add subjects in Exam Configuration first, then come back.</p>
+        <div class="mt-3 flex items-center justify-center gap-2">
+          <span class="text-xs text-amber-400">Campaign #{{ campaignId }}</span>
+          <button
+            type="button"
+            class="rounded-md border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-100 hover:text-amber-800 transition"
+            @click="loadSubjects()"
+          >
+            Retry
+          </button>
+        </div>
       </div>
 
       <!-- Subject dropdown -->

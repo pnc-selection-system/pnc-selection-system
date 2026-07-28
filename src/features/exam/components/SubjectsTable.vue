@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import type { Subject } from '../service/useSubjects'
 import { useSubjects } from '../service/useSubjects'
+import { prefetchCache } from '@/composables/useCacheFetch'
 import BaseButton from '@/components/base/BaseButton.vue'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import DataTableWrapper from '@/components/ui/DataTableWrapper.vue'
@@ -97,8 +98,13 @@ async function handleModalSave(data: { name: string; maxScore: number; weight: n
     } else {
       await addSubject(data)
     }
-    // Force an API re-fetch to bypass the in-memory cache
-    await loadSubjects(true)
+
+    // Update in-memory cache so the table stays consistent without a full re-fetch
+    if (currentCampaignId.value) {
+      const cacheKey = `exam-subjects:${currentCampaignId.value}`
+      prefetchCache(cacheKey, [...subjects.value])
+    }
+
     closeModal()
   } catch (err: any) {
     saveError.value = err?.message || 'An unexpected error occurred'

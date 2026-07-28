@@ -53,29 +53,34 @@ const cached = loadCache()
 const currentStep = ref<WizardStepKey>(cached?.currentStep ?? 'subject')
 const selectedSubjectId = ref<number | null>(cached?.selectedSubjectId ?? null)
 const selectedSubjectName = ref(cached?.selectedSubjectName ?? '')
-const selectedCampaignId = ref<number | null>(cached?.selectedCampaignId ?? null)
+// Always start with null — campaign is auto-selected from campaigns data below
+const selectedCampaignId = ref<number | null>(null)
 
-// Auto-select campaign from cache or fetch fresh list
+// Fetch campaigns
 const { data: campaigns } = useCacheFetch<Campaign[]>(
   'campaigns',
   () => fetchCampaigns(),
   { ttl: 60_000 },
 )
 
-if (!cached) {
-  watch(campaigns, (list) => {
-    if (!list || list.length === 0) return
-    const activeCampaign = list.find(c => c.status === CampaignStatus.Active)
-    if (activeCampaign) {
-      selectedCampaignId.value = activeCampaign.id
-    } else {
-      const first = list[0]
-      if (first) {
-        selectedCampaignId.value = first.id
-      }
+// Auto-select the active (or first) campaign whenever campaigns data arrives
+watch(campaigns, (list) => {
+  if (!list || list.length === 0) return
+  // Don't re-select if already set and matches an existing campaign
+  if (selectedCampaignId.value !== null) {
+    const stillExists = list.some(c => c.id === selectedCampaignId.value)
+    if (stillExists) return
+  }
+  const activeCampaign = list.find(c => c.status === CampaignStatus.Active)
+  if (activeCampaign) {
+    selectedCampaignId.value = activeCampaign.id
+  } else {
+    const first = list[0]
+    if (first) {
+      selectedCampaignId.value = first.id
     }
-  }, { immediate: true })
-}
+  }
+}, { immediate: true })
 
 // Persist wizard state whenever the step changes
 watch(currentStep, () => {
