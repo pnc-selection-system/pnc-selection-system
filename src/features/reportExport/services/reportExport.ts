@@ -28,15 +28,18 @@ function mapToBackendPayload(payload: GenerateReportPayload): Record<string, unk
         }[payload.type]
       : 'Report',
     type: payload.type,
-    export_type: payload.format === ReportFormat.XLSX ? 'xlsx' : 'pdf',
+    // Database ENUM column only accepts 'PDF' or 'Excel'
+    export_type: payload.format === ReportFormat.PDF ? 'PDF' : 'Excel',
     campaign_id: payload.campaign_id,
   }
 }
 
 export async function fetchReports(): Promise<Report[]> {
-  const { data } = await api.get<ReportApiResponse<Record<string, unknown>[]>>('/report-exports')
-  const items = data.data || []
-  return items.map(mapBackendReport)
+  const { data } = await api.get('/report-exports')
+  const items = data.data
+  // Handle both paginated ({ data: { data: [...] } }) and non-paginated ({ data: [...] }) responses
+  const list = Array.isArray(items) ? items : (items?.data ?? [])
+  return list.map(mapBackendReport)
 }
 
 export async function generateReport(payload: GenerateReportPayload): Promise<Report> {
@@ -46,14 +49,32 @@ export async function generateReport(payload: GenerateReportPayload): Promise<Re
 }
 
 export async function downloadReport(id: string): Promise<void> {
-  // Try dedicated download endpoint first, fall back to opening the file path
-  const report = await getReportStatus(id)
-  if (report.downloadUrl) {
-    window.open(report.downloadUrl, '_blank')
-    return
+  // Download via axios blob to stay on the same page (no new tab)
+  const response = await api.get(`/report-exports/${id}/download`, {
+    responseType: 'blob',
+  })
+
+  // Extract filename from Content-Disposition header or use a default
+  const disposition = response.headers?.['content-disposition']
+  let filename = `report-${id}.xlsx`
+  if (disposition) {
+    const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+    if (match?.[1]) {
+      filename = match[1].replace(/['"]/g, '')
+    }
   }
-  // No file to download
-  console.warn('No download available for report', id)
+
+  // Create a download link for the blob and trigger it silently
+  const contentType = response.headers?.['content-type'] || 'application/octet-stream'
+  const blob = new Blob([response.data], { type: contentType })
+  const url = window.URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  window.URL.revokeObjectURL(url)
 }
 
 export async function getReportStatus(id: string): Promise<Report> {

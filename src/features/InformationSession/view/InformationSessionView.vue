@@ -47,18 +47,13 @@ function emptyForm(): SessionFormData {
 
 const form = ref<SessionFormData>(emptyForm())
 
-async function loadCampaignProvinces(campaignId: number | null) {
-  if (campaignId) {
-    campaignProvinces.value = await fetchProvinces(campaignId)
-  } else {
-    campaignProvinces.value = []
-  }
-}
-
 async function startNewSession() {
   form.value = emptyForm()
+  // Load provinces BEFORE opening the modal so all location fields render
+  // with options immediately — avoids Element Plus el-select issues with
+  // dynamically-added el-option children after initial mount.
+  campaignProvinces.value = await fetchProvinces()
   isFormOpen.value = true
-  await loadCampaignProvinces(form.value.campaign_id)
 }
 
 async function handleEdit(session: Session) {
@@ -84,8 +79,11 @@ async function handleEdit(session: Session) {
     createByInput: '',
     campaign_id: session.campaign_id,
   }
+  // Load provinces BEFORE opening the modal so all location fields render
+  // with options immediately — avoids Element Plus el-select issues with
+  // dynamically-added el-option children after initial mount.
+  campaignProvinces.value = await fetchProvinces()
   isFormOpen.value = true
-  await loadCampaignProvinces(session.campaign_id)
 }
 
 async function handleSave() {
