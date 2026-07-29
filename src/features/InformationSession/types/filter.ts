@@ -1,16 +1,33 @@
+export interface LocationOption {
+  id: number
+  name: string
+}
+
 export interface SessionFilters {
   province: string
-  school: string
-  dateRange: string
+  campaignYear: string
+  startDate: string
+  endDate: string
+  partnerType?: string
 }
+
+export interface CampaignDateInfo {
+  year: number
+  start_date: string
+  end_date: string
+}
+
 export interface SessionFilterOptions {
-  provinces: string[]
-  schools: string[]
-  dateRanges: string[]
+  provinces: LocationOption[]
   campaignYears: string[]
+  campaignDates: CampaignDateInfo[]
+  partnerTypes: string[]
 }
+
 export const DEFAULT_SESSION_FILTERS: SessionFilters = {
   province: '',
-  school: '',
-  dateRange: '',
+  campaignYear: '',
+  startDate: '',
+  endDate: '',
+  partnerType: '',
 }

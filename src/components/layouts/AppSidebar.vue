@@ -1,6 +1,9 @@
-<script setup lang="ts">
+  <script setup lang="ts">
 import AppLogo from "@/components/AppLogo.vue"
 import SidebarMenuItem from "@/components/layouts/SidebarMenuItem.vue"
+import { usePermission } from "@/composables/usePermission"
+
+const { hasRole } = usePermission()
 </script>
 <template>
   <aside class="w-[225px] bg-[#1F2937] text-gray-300 flex flex-col h-full border-r border-gray-700">
@@ -43,6 +46,7 @@ import SidebarMenuItem from "@/components/layouts/SidebarMenuItem.vue"
           Setup
         </p>
         <router-link
+          v-if="hasRole('ADM', 'MGR')"
           to="/campaigns"
           class="flex items-center justify-between px-3 py-2 rounded text-gray-400 transition mb-1 hover:bg-slate-700/50"
           active-class="!text-white bg-slate-700 border border-slate-600 active-link"
@@ -53,7 +57,7 @@ import SidebarMenuItem from "@/components/layouts/SidebarMenuItem.vue"
           </div>
           <span class="badge text-[10px] text-gray-500 bg-gray-500/10 px-1.5 py-0.5 rounded transition">MGR</span>
         </router-link>
-        <SidebarMenuItem title="Users & Roles" badge="ADM" />
+        <SidebarMenuItem title="Users & Roles" to="/users" badge="ADM" :roles="['ADM']" />
       </div>
       <!-- OUTREACH -->
       <div class="px-3 mt-2">
@@ -95,25 +99,33 @@ import SidebarMenuItem from "@/components/layouts/SidebarMenuItem.vue"
         <p class="text-[8px] tracking-[2px] text-gray-500 uppercase mb-1 font-medium">
           Exam
         </p>
-        <SidebarMenuItem title="Exam Configuration" badge="MGR" />
-        <SidebarMenuItem title="Import Wizard" />
-        <SidebarMenuItem title="Results & Analytics" />
+        <SidebarMenuItem title="Exam Configuration" to="/exams" badge="MGR" :roles="['ADM', 'MGR']" />
+        <SidebarMenuItem title="Import Wizard" to="/exam/import-wizard" />
+        <SidebarMenuItem title="Results & Analytics" to="/exam/results" :roles="['ADM', 'MGR']" />
       </div>
       <!-- EVALUATION -->
       <div class="px-3 mt-2">
         <p class="text-[8px] tracking-[2px] text-gray-500 uppercase mb-1 font-medium">
           Evaluation
         </p>
-        <SidebarMenuItem title="Interest Assessment" />
-        <SidebarMenuItem title="Home Investigation" badge="INV" />
+        <SidebarMenuItem title="Interest Assessment" to="/evaluation/interest" :roles="['ADM', 'OFF']" />
+        <SidebarMenuItem title="Home Investigation" to="/evaluation/home-investigation" badge="INV" :roles="['ADM', 'OFF']" />
       </div>
       <!-- DECISION -->
       <div class="px-3 mt-3 pb-4">
         <p class="text-[8px] tracking-[2px] text-gray-500 uppercase mb-1.5 font-medium">
           Decision
         </p>
-        <SidebarMenuItem title="Voting & Selection" badge="CMT" />
-        <SidebarMenuItem title="Reports & Exports" />
+        <SidebarMenuItem title="Voting Rounds" to="/decision/voting-rounds" badge="MGR" />
+        <SidebarMenuItem title="Voting & Selection" to="/decision/voting-selection" badge="CMT" />
+        <SidebarMenuItem title="Results & Selection" to="/decision/results-management" badge="MGR" />
+        <SidebarMenuItem title="Reports & Exports" to="/reports" />
+      </div>
+    </div>
+    <!-- Footer -->
+    <div class="border-t border-gray-700 p-5 text-[11px] text-gray-500 leading-relaxed shrink-0 bg-[#1F2937]">
+      <div class="text-[8px] text-gray-600 uppercase tracking-tighter">
+        Role legend: ADM admin • MGR manager • INV officer • CMT committee
       </div>
     </div>
 

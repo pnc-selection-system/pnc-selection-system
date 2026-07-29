@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  server: {
+    port: 3000,
+    host: 'localhost',
+  },
   build: {
     rollupOptions: {
       output: {

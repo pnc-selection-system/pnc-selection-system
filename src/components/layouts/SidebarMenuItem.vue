@@ -1,14 +1,20 @@
 <script setup lang="ts">
-defineProps<{
+import { usePermission } from '@/composables/usePermission'
+
+const props = defineProps<{
   title: string
   to?: string
   badge?: string
+  /** Matrix roles that can see this item. Empty = all roles. */
+  roles?: ('ADM' | 'MGR' | 'OFF')[]
 }>()
+
+const { hasRole } = usePermission()
 </script>
 
 <template>
   <router-link
-    v-if="to"
+    v-if="to && hasRole(...(roles ?? []))"
     :to="to"
     class="flex items-center justify-between px-3 py-2 rounded text-gray-400 transition mb-1 hover:bg-slate-700/50"
     active-class="!text-white bg-slate-700 border border-slate-600 active-link"
@@ -20,7 +26,7 @@ defineProps<{
     <span v-if="badge" class="badge text-[10px] text-gray-500 bg-gray-500/10 px-1.5 py-0.5 rounded transition">{{ badge }}</span>
   </router-link>
   <a
-    v-else
+    v-else-if="hasRole(...(roles ?? []))"
     href="#"
     class="flex items-center justify-between px-3 py-2 rounded text-gray-400 transition mb-1 hover:bg-slate-700/50"
   >

@@ -3,6 +3,35 @@ import type { Campaign, CampaignPayload } from '../types'
 import * as campaignService from '../services/campaign'
 import { getErrorMessage } from '@/utils/error'
 
+const CAMPAIGNS_SESSION_KEY = 'campaigns'
+
+function readCampaignsFromStorage(): Campaign[] | null {
+  try {
+    const raw = sessionStorage.getItem(CAMPAIGNS_SESSION_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        return parsed
+      }
+    }
+  } catch {}
+  return null
+}
+
+function writeCampaignsToStorage(data: Campaign[]): void {
+  try {
+    sessionStorage.setItem(CAMPAIGNS_SESSION_KEY, JSON.stringify(data))
+  } catch {}
+}
+
+function removeCampaignsFromStorage(): void {
+  try {
+    sessionStorage.removeItem(CAMPAIGNS_SESSION_KEY)
+  } catch {}
+}
+
+let initialized = false
+
 const campaigns = ref<Campaign[]>([])
 const loading = ref(false)
 const saving = ref(false)
@@ -12,14 +41,15 @@ const error = ref<string | null>(null)
 const searchQuery = ref('')
 const statusFilter = ref<string>('all')
 const yearFilter = ref<string>('all')
-const showInfoBox = ref(true)
 
 const yearOptions = computed(() => {
+  if (!Array.isArray(campaigns.value)) return []
   const years = new Set(campaigns.value.map((c) => c.year.toString()))
   return Array.from(years).sort().reverse()
 })
 
 const filteredCampaigns = computed(() => {
+  if (!Array.isArray(campaigns.value)) return []
   return campaigns.value.filter((c) => {
     const q = searchQuery.value.toLowerCase()
     const matchesSearch = !q || c.name.toLowerCase().includes(q)
@@ -35,6 +65,7 @@ export function useCampaigns() {
     error.value = null
     try {
       campaigns.value = await campaignService.fetchCampaigns()
+      writeCampaignsToStorage(campaigns.value)
     } catch (err) {
       error.value = getErrorMessage(err, 'Failed to load campaigns')
     } finally {
@@ -46,7 +77,10 @@ export function useCampaigns() {
     deleting.value = true
     try {
       await campaignService.deleteCampaign(id)
-      campaigns.value = campaigns.value.filter((c) => c.id !== id)
+      if (Array.isArray(campaigns.value)) {
+        campaigns.value = campaigns.value.filter((c) => c.id !== id)
+        writeCampaignsToStorage(campaigns.value)
+      }
     } catch (err) {
       error.value = getErrorMessage(err, 'Failed to delete campaign')
     } finally {
@@ -58,9 +92,12 @@ export function useCampaigns() {
     saving.value = true
     try {
       const updated = await campaignService.updateCampaign(id, payload)
-      const idx = campaigns.value.findIndex((c) => c.id === id)
-      if (idx !== -1) {
-        campaigns.value[idx] = updated
+      if (Array.isArray(campaigns.value)) {
+        const idx = campaigns.value.findIndex((c) => c.id === id)
+        if (idx !== -1) {
+          campaigns.value[idx] = updated
+          writeCampaignsToStorage(campaigns.value)
+        }
       }
     } catch (err) {
       error.value = getErrorMessage(err, 'Failed to update campaign')
@@ -73,21 +110,17 @@ export function useCampaigns() {
     saving.value = true
     try {
       const created = await campaignService.createCampaign(payload)
-      campaigns.value.unshift(created)
+      if (Array.isArray(campaigns.value)) {
+        campaigns.value.unshift(created)
+      } else {
+        campaigns.value = [created]
+      }
+      writeCampaignsToStorage(campaigns.value)
     } catch (err) {
       error.value = getErrorMessage(err, 'Failed to create campaign')
     } finally {
       saving.value = false
     }
-  }
-
-  function getStatusCount(status: Campaign['status'] | 'all') {
-    if (status === 'all') return campaigns.value.length
-    return campaigns.value.filter((c) => c.status === status).length
-  }
-
-  function dismissInfoBox() {
-    showInfoBox.value = false
   }
 
   return {
@@ -100,13 +133,19 @@ export function useCampaigns() {
     statusFilter,
     yearFilter,
     yearOptions,
-    showInfoBox,
     filteredCampaigns,
     loadCampaigns,
     deleteCampaign,
     updateCampaign,
     addCampaign,
-    getStatusCount,
-    dismissInfoBox,
   }
+}
+
+// Hydrate from sessionStorage on module load so the first render is instant
+if (!initialized) {
+  const cached = readCampaignsFromStorage()
+  if (cached) {
+    campaigns.value = cached
+  }
+  initialized = true
 }
