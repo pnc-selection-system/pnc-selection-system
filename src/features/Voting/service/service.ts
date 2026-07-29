@@ -425,49 +425,25 @@ export async function fetchTallyResults(roundId?: string): Promise<TallyResponse
     _usingMockData = false
     return data.data as TallyResponse
   } catch {
-    const mockData: TallyResponse = {
+    // Backend unreachable — return empty data instead of fake pre-selected candidates
+    const emptyData: TallyResponse = {
       round: {
         id: id,
         name: `Round ${id}`,
-        status: 'Open',
-        voting_method: 'Majority',
+        status: 'Unknown',
+        voting_method: '—',
         locked_at: null,
-        total_members: 7,
+        total_members: 0,
       },
       quorum: {
-        quorum_required: 3,
-        total_voters: 5,
-        total_members: 7,
-        quorum_met: true,
+        quorum_required: 0,
+        total_voters: 0,
+        total_members: 0,
+        quorum_met: false,
       },
-      candidates: Object.keys(mockTallies).map((cid) => {
-        const profile = mockProfiles[cid]
-        return {
-          candidate_id: cid,
-          candidate_name: mockCandidates.find(c => c.id === cid)?.name ?? 'Unknown',
-          candidate_photo: undefined,
-          candidate_gender: cid === '101' ? 'Female' : cid === '102' ? 'Female' : 'Male',
-          candidate_phone: '0' + (10 + parseInt(cid)).toString().slice(1),
-          candidate_school: ['Preah Sisowath High School', 'Battambang High School', 'Kampong Thom High School', 'Phnom Penh High School', 'Takeo High School'][parseInt(cid) % 5],
-          candidate_province: ['Kampong Thom', 'Phnom Penh', 'Battambang', 'Phnom Penh', 'Takeo'][parseInt(cid) % 5],
-          candidate_ngo: ['WCF Cambodia', 'SCW', 'PSE', 'KAPE', 'Pour un Sourire d\'Enfant'][parseInt(cid) % 5],
-          candidate_status: mockOutcomes[cid] === 'Selected' ? 'Selected' : mockOutcomes[cid] === 'Not selected' ? 'Not Selected' : 'Investigated',
-          my_vote: mockMyVotes[cid] ?? null,
-          exam_score: profile?.examScore ?? null,
-          exam_rank: profile?.examRank ?? null,
-          assessment_percent: profile?.assessmentPercent ?? null,
-          assessment_passed: (profile?.assessmentPercent ?? 0) >= 60,
-          investigation_recommendation: profile?.investigationRecommendation === 'Recommended' ? 'Recommend' : 'Not Recommend',
-          investigation_summary: profile?.storyNotes?.substring(0, 80) + '...' ?? null,
-          ...mockTallies[cid],
-          total_cast: mockTallies[cid].approve + mockTallies[cid].reject + mockTallies[cid].abstain,
-          total_members: 7,
-          quorum_met: true,
-          weighted_score: 0,
-        }
-      }),
+      candidates: [],
     }
-    return delay(mockData)
+    return delay(emptyData)
   }
 }
 

@@ -20,11 +20,15 @@ const tallyData = ref<TallyResponse | null>(null)
 const updatingId = ref<string | null>(null)
 const successMsg = ref('')
 
-const currentRound = computed(() => rounds.value.find((r) => String(r.id) === String(route.query.round_id ?? rounds.value[0]?.id ?? '1')))
+const currentRound = computed(() => rounds.value.find((r) => String(r.id) === String(route.query.round_id ?? rounds.value[0]?.id ?? '')))
 
 const isLocked = computed(() => tallyData.value?.round?.status === 'Closed' || !!tallyData.value?.round?.locked_at)
 const canManage = computed(() => hasRole('ADM', 'MGR'))
-const roundId = computed(() => String(route.query.round_id ?? rounds.value[0]?.id ?? '1'))
+const roundId = computed(() => {
+  if (route.query.round_id) return String(route.query.round_id)
+  if (rounds.value.length > 0) return String(rounds.value[0].id)
+  return ''
+})
 
 // ── Dynamic auto-refresh ──────────────────────────────────────────────
 const POLL_INTERVAL = 10000 // 10 seconds
@@ -65,7 +69,7 @@ async function silentRefresh() {
 
 function startPolling() {
   stopPolling()
-  if (!isLocked.value) {
+  if (!isLocked.value && roundId.value) {
     pollTimer = setInterval(silentRefresh, POLL_INTERVAL)
   }
 }
@@ -110,8 +114,13 @@ async function loadData() {
   errorMessage.value = ''
   successMsg.value = ''
 
+  const id = roundId.value
+  if (!id) {
+    loading.value = false
+    return
+  }
+
   try {
-    const id = roundId.value
     meta.value = await fetchPageMeta(`Round ${id}`)
     tallyData.value = await fetchTallyResults(id)
   } catch (err: any) {
@@ -291,8 +300,19 @@ onUnmounted(() => {
         </span>
       </div>
 
+      <!-- No rounds state -->
+      <div v-if="!loading && rounds.length === 0" class="rounded border border-slate-200 bg-white p-12 text-center">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
+          <svg class="h-7 w-7 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <p class="text-lg font-semibold text-slate-400">No voting rounds</p>
+        <p class="mt-1 text-sm text-slate-400">Create a voting round first to see results and manage selections.</p>
+      </div>
+
       <!-- Loading skeleton -->
-      <div v-if="loading" class="rounded border border-slate-200 bg-white p-12 text-center">
+      <div v-else-if="loading" class="rounded border border-slate-200 bg-white p-12 text-center">
         <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-blue-500 border-t-transparent"></div>
         <p class="mt-3 text-sm text-slate-400">Loading results...</p>
       </div>

@@ -37,6 +37,7 @@ const offlineMode = ref(false)
 const rounds = ref<RoundInfo[]>([])
 const pendingChoice = ref<VoteChoice | null>(null)
 const isSubmitting = ref(false)
+const noRounds = ref(false)
 const currentRound = computed(() => rounds.value.find((r) => r.id === store.roundId))
 const currentTally = computed(() => (selectedId.value ? store.tallyOf(selectedId.value) : { approve: 0, reject: 0, abstain: 0 }))
 const currentOutcome = computed(() => (selectedId.value ? store.outcomeOf(selectedId.value) : 'Pending'))
@@ -143,7 +144,13 @@ onMounted(async () => {
   // Fetch available rounds
   rounds.value = await fetchRounds()
 
-  const roundId = String(route.query.round_id ?? rounds.value[0]?.id ?? '1')
+  if (rounds.value.length === 0) {
+    noRounds.value = true
+    loading.value = false
+    return
+  }
+
+  const roundId = String(route.query.round_id ?? rounds.value[0]?.id)
   await loadRound(roundId)
 })
 </script>
@@ -222,7 +229,18 @@ onMounted(async () => {
         </span>
       </div>
 
-      <VotingSkeleton v-if="loading" />
+      <!-- No voting rounds state -->
+      <div v-if="noRounds" class="rounded border border-slate-200 bg-white p-12 text-center">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
+          <svg class="h-7 w-7 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <p class="text-lg font-semibold text-slate-400">No voting rounds</p>
+        <p class="mt-1 text-sm text-slate-400">Create a voting round first to start voting.</p>
+      </div>
+
+      <VotingSkeleton v-else-if="loading" />
 
       <template v-else>
         <div v-if="!shortlist.length" class="rounded border border-slate-200 bg-white p-12 text-center">
