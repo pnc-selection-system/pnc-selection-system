@@ -20,6 +20,8 @@ const candidate = ref<Candidate | null>(null)
 const loading = ref(true)
 const uploadMsg = ref('')
 const uploadMsgType = ref<'success' | 'error'>('success')
+const pendingPhoto = ref<string | null>(null)
+const sidebarRef = ref<InstanceType<typeof ProfileSidebar> | null>(null)
 
 const tabs = [
   { key: 'personal', label: 'Personal' },
@@ -119,37 +121,45 @@ watch(candidateId, () => {
 }, { immediate: true })
 
 async function handlePhotoUpdate(photoUrl: string) {
+  // Just update the preview locally — don't upload yet
+  pendingPhoto.value = photoUrl
   if (candidate.value) {
-    uploadMsg.value = ''
-    
-    // Show the full-quality photo immediately
     candidate.value = { ...candidate.value, photoUrl }
+  }
+}
 
-    // Compress and save to localStorage so it persists across refreshes
-    const compressed = await compressImage(photoUrl)
-    savePhotoToCache(candidate.value.id, compressed)
-    
-    // Verify cache was saved by reading it back
-    const verifyCache = loadPhotoFromCache(candidate.value.id)
-    if (verifyCache) {
-      uploadMsg.value = 'Photo saved! ✓'
-      uploadMsgType.value = 'success'
-    } else {
-      uploadMsg.value = '⚠ Photo shown but may not survive refresh (cache full)'
-      uploadMsgType.value = 'error'
-    }
-
-    // Try to upload the COMPRESSED version to server (original may be too large)
-    updateCandidatePhoto(candidate.value.id, compressed).then(serverUrl => {
+async function handleSavePhoto() {
+  if (!candidate.value || !pendingPhoto.value) return
+  uploadMsg.value = ''
+  
+  // Compress and save to localStorage so it persists across refreshes
+  const compressed = await compressImage(pendingPhoto.value)
+  savePhotoToCache(candidate.value.id, compressed)
+  
+  // Upload to server
+  updateCandidatePhoto(candidate.value.id, compressed)
+    .then(serverUrl => {
       if (serverUrl) {
         savePhotoToCache(candidate.value.id, serverUrl)
         clearProfileCache(candidate.value.id)
         candidate.value = { ...candidate.value, photoUrl: serverUrl }
         uploadMsg.value = 'Photo saved to server! ✓'
         uploadMsgType.value = 'success'
+        pendingPhoto.value = null
+      } else {
+        // Server upload failed — keep local cache as fallback
+        uploadMsg.value = 'Photo saved locally ✓ (server unavailable)'
+        uploadMsgType.value = 'error'
       }
     })
-  }
+    .catch(() => {
+      uploadMsg.value = 'Failed to save photo. Please try again.'
+      uploadMsgType.value = 'error'
+    })
+    .finally(() => {
+      // Notify sidebar that save is complete (reset button state)
+      sidebarRef.value?.markPhotoSaved()
+    })
 }
 </script>
 
@@ -188,7 +198,7 @@ async function handlePhotoUpdate(photoUrl: string) {
           </div>
         </div>
         <!-- Sidebar -->
-        <ProfileSidebar :candidate="candidate" @update-photo="handlePhotoUpdate" />
+        <ProfileSidebar ref="sidebarRef" :candidate="candidate" @update-photo="handlePhotoUpdate" @save-photo="handleSavePhoto" />
 
         <!-- Right Content - Tabs -->
         <div class="flex-1 rounded border border-slate-200 bg-white">

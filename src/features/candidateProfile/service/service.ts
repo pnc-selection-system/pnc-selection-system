@@ -5,6 +5,21 @@ import type { CandidateApiData } from '@/features/CandidateList/types/api'
 import type { Candidate, CandidateStatus } from '../types/index'
 
 /**
+ * Resolve a relative photo URL to an absolute URL using the API base URL.
+ * Data URLs and full URLs (http://, https://) are returned as-is.
+ */
+function resolvePhotoUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined
+  // Already a data URL or full URL — use as-is
+  if (url.startsWith('data:') || url.startsWith('http://') || url.startsWith('https://')) {
+    return url
+  }
+  // Relative path — prepend API base (strip '/api' from the axios baseURL)
+  const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/api$/, '')
+  return `${apiBase}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
+/**
  * Cache for province ID to province name lookups
  */
 let provinceNameCache: Record<number, string> = {}
@@ -70,7 +85,7 @@ export function apiCandidateToProfileCandidate(api: CandidateApiData): Candidate
     dateOfBirth: api.dob?.split('T')[0] ?? '',
     age: calculateAge(api.dob),
     phone: api.phone || '',
-    photoUrl: api.photo_url || undefined,
+    photoUrl: resolvePhotoUrl(api.photo_url),
     province: provinceNameCache[api.province_id] || api.province || '',
     address: '',
     status: statusMap[api.status] || 'registered',
@@ -148,7 +163,8 @@ export function useCandidateProfile() {
       // required multipart boundary when you pass FormData
       const { data } = await api.post(`/candidates/${id}/photo`, formData)
 
-      return data?.data?.photo_url || null
+      const rawUrl = data?.data?.photo_url
+      return resolvePhotoUrl(rawUrl) || null
     } catch (err: any) {
       const errMsg = err?.response?.data?.message || err?.response?.statusText || err?.message || 'Unknown error'
       console.error('[PhotoUpload] Failed to upload photo:', errMsg)

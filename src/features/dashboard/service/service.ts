@@ -54,6 +54,8 @@ export async function fetchDashboardData(filters: DashboardFilters): Promise<Das
     const candidateStats = (candidateStatsRes?.data as any)?.data ?? {}
     const totalRegistered = candidateStats.registered ?? 0
     const totalCandidates = candidateStats.total ?? 0
+    const selectedCount = candidateStats.selected ?? 0
+    const approvedCandidates = candidateStats.approved ?? 0
 
     // Try to get investigation dashboard stats
     const statsRes = await api.get('/home-investigation/dashboard/stats').catch(() => null)
@@ -76,7 +78,7 @@ export async function fetchDashboardData(filters: DashboardFilters): Promise<Das
         { key: 'registered', label: 'Total Registered', value: String(totalRegistered), delta: `${totalCandidates} total candidates` },
         { key: 'exam_pass_rate', label: 'Investigations done', value: String(totalInvestigations), delta: `${submitted} submitted` },
         { key: 'investigations_done', label: 'Approved', value: String(approved), delta: `${rejected} rejected` },
-        { key: 'selected', label: 'Selected', value: String(approved), delta: '+pending review' },
+        { key: 'selected', label: 'Selected', value: String(selectedCount), delta: `${approvedCandidates} approved candidates` },
       ],
       funnel: [
         { label: 'Registered', value: totalCandidates },
@@ -84,7 +86,7 @@ export async function fetchDashboardData(filters: DashboardFilters): Promise<Das
         { label: 'Submitted', value: submitted },
         { label: 'Approved', value: approved },
         { label: 'Rejected', value: rejected },
-        { label: 'Selected', value: approved },
+        { label: 'Selected', value: selectedCount },
       ],
       outcome: {
         pass: approved,
