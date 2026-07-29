@@ -20,6 +20,7 @@ export const routes = [
   ...campaignRoutes,
   ...candidateListRoutes,
   ...candidateProfileRoutes,
+  ...ngosPartnerRoutes,
   ...informationSessionRoutes,
   ...ngosPartnerRoutes,
   ...examRoutes,
