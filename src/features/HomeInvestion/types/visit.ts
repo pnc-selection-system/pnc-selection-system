@@ -10,6 +10,7 @@ export interface Candidate {
   gender?: string
   phoneNumber?: string
   currentAddress?: string
+  schoolName?: string
 }
 
 export interface InvestigationFormData {

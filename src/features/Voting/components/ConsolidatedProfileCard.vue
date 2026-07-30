@@ -1,10 +1,47 @@
 <script setup lang="ts">
+import { ref, watch, computed } from 'vue'
 import type { ConsolidatedProfile } from '../types/candidate'
 
-defineProps<{
+const props = defineProps<{
   profile: ConsolidatedProfile
   reqTag?: string
 }>()
+
+const photoError = ref(false)
+
+// Reset error state when switching to a different candidate's photo
+watch(() => props.profile.photoUrl, () => {
+  photoError.value = false
+})
+
+/** Extract initials from candidate name (up to 2 characters) */
+const initials = computed(() => {
+  const name = props.profile.candidateName || ''
+  const parts = name.trim().split(/\s+/)
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+  }
+  return name.charAt(0).toUpperCase() || '?'
+})
+
+/** Generate a deterministic gradient color based on candidate name */
+const avatarGradient = computed(() => {
+  const name = props.profile.candidateName || ''
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  const gradients = [
+    'from-blue-500 to-blue-600',
+    'from-emerald-500 to-teal-600',
+    'from-violet-500 to-purple-600',
+    'from-amber-500 to-orange-600',
+    'from-rose-500 to-pink-600',
+    'from-cyan-500 to-sky-600',
+    'from-indigo-500 to-blue-600',
+  ]
+  return gradients[Math.abs(hash) % gradients.length]
+})
 </script>
 
 <template>
@@ -18,8 +55,24 @@ defineProps<{
   </div>
 
   <div class="flex flex-wrap items-start gap-4 px-6 pb-5">
-    <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded border border-dashed border-slate-300 text-xs text-slate-400">
-      Photo
+    <!-- Candidate Photo -->
+    <div class="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl shadow-sm">
+      <!-- Real photo when available -->
+      <img
+        v-if="profile.photoUrl && !photoError"
+        :src="profile.photoUrl"
+        :alt="profile.candidateName"
+        class="h-full w-full object-cover"
+        @error="photoError = true"
+      />
+      <!-- Initials-based avatar when no photo or load fails -->
+      <div
+        v-else
+        class="flex h-full w-full items-center justify-center bg-gradient-to-br"
+        :class="avatarGradient"
+      >
+        <span class="text-lg font-bold text-white drop-shadow-sm">{{ initials }}</span>
+      </div>
     </div>
 
     <div class="flex flex-1 flex-wrap gap-2.5">

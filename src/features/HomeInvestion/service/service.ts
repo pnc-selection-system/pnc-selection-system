@@ -19,6 +19,7 @@ function mapCandidate(raw: any): Candidate {
     gender: raw.gender,
     phoneNumber: raw.phoneNumber,
     currentAddress: raw.currentAddress,
+    schoolName: raw.schoolName || raw.school_name || '',
   }
 }
 

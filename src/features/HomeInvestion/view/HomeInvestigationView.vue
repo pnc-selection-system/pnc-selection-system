@@ -98,13 +98,53 @@ async function selectCandidate(candidate: Candidate) {
   ])
 
   if (data) {
+    // If the API returned investigation data but schoolName is empty,
+    // fall back to the candidate's school name from the candidate list.
+    if (!data.schoolName && candidate.schoolName) {
+      data.schoolName = candidate.schoolName
+    }
     formData.value = data
     attachments.value = files.map((a) => ({ ...a, status: 'completed' as const }))
   } else {
     // API unavailable — try local draft
     const localDraft = loadDraftFromStorage(candidate.candidateId)
     if (localDraft) {
+      // Also fill in schoolName from candidate list if missing from draft
+      if (!localDraft.schoolName && candidate.schoolName) {
+        localDraft.schoolName = candidate.schoolName
+      }
       formData.value = localDraft
+    } else {
+      // No existing investigation or draft — create a skeleton form data
+      // from the candidate's information so the form displays right away.
+      formData.value = {
+        candidateId: candidate.candidateId,
+        candidateName: candidate.candidateName,
+        campaign: candidate.campaign,
+        gender: candidate.gender || '',
+        phoneNumber: candidate.phoneNumber || '',
+        currentAddress: candidate.currentAddress || '',
+        assignedInvestigator: candidate.assignedInvestigator,
+        currentStatus: 'Assigned' as const,
+        visitDate: '',
+        location: '',
+        gpsCoordinates: '',
+        peopleMet: '',
+        observations: '',
+        findings: '',
+        recommendation: '',
+        reason: '',
+        familySize: null,
+        monthlyIncome: null,
+        occupation: '',
+        housingType: '',
+        disability: '',
+        educationLevel: '',
+        schoolName: candidate.schoolName || '',
+        major: '',
+        graduationYear: '',
+        ranking: '',
+      }
     }
   }
 }

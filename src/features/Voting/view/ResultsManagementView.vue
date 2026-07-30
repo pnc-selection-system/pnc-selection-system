@@ -528,7 +528,7 @@ onUnmounted(() => {
                   <div class="flex items-center justify-center gap-2">
                     <button
                       type="button"
-                      :disabled="updatingId === candidate.candidate_id"
+                      :disabled="updatingId === candidate.candidate_id || candidate.candidate_status === 'Selected' || candidate.candidate_status === 'Not Selected' || isLocked"
                       class="inline-flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50"
                       :class="candidate.candidate_status === 'Selected'
                         ? 'bg-green-100 text-green-700 border border-green-200 cursor-default'
@@ -547,7 +547,7 @@ onUnmounted(() => {
 
                     <button
                       type="button"
-                      :disabled="updatingId === candidate.candidate_id"
+                      :disabled="updatingId === candidate.candidate_id || candidate.candidate_status === 'Not Selected' || candidate.candidate_status === 'Selected' || isLocked"
                       class="inline-flex items-center gap-1 rounded px-3 py-1.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50"
                       :class="candidate.candidate_status === 'Not Selected'
                         ? 'bg-rose-100 text-rose-700 border border-rose-200 cursor-default'

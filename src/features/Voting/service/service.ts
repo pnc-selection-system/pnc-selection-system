@@ -41,31 +41,31 @@ const mockCandidates: ShortlistCandidate[] = [
 
 const mockProfiles: Record<string, ConsolidatedProfile> = {
   '101': {
-    candidateId: '101', candidateName: 'Sokha Nhem',
+    candidateId: '101', candidateName: 'Sokha Nhem', photoUrl: 'https://i.pravatar.cc/100?u=101',
     examScore: 71.5, examRank: 142, assessmentPercent: 81,
     investigationRecommendation: 'Recommended', needIndex: 'High',
     storyNotes: 'Sokha grew up in a farming household in Kampong Thom province. First in family to finish upper secondary school. Home visit confirmed strong family support but limited study space and unreliable electricity.',
   },
   '102': {
-    candidateId: '102', candidateName: 'Dara Kunthea',
+    candidateId: '102', candidateName: 'Dara Kunthea', photoUrl: 'https://i.pravatar.cc/100?u=102',
     examScore: 84.2, examRank: 38, assessmentPercent: 90,
     investigationRecommendation: 'Recommended', needIndex: 'Medium',
     storyNotes: 'Consistently top of class at Preah Sisowath High School. Interested in a teaching career. Investigation found stable home environment with both parents employed.',
   },
   '103': {
-    candidateId: '103', candidateName: 'Rithy Serey',
+    candidateId: '103', candidateName: 'Rithy Serey', photoUrl: 'https://i.pravatar.cc/100?u=103',
     examScore: 66.0, examRank: 210, assessmentPercent: 58,
     investigationRecommendation: 'Recommended', needIndex: 'High',
     storyNotes: 'From rural Battambang province. Interest assessment showed strong motivation despite modest academic scores. Home investigation recommended support due to family economic hardship.',
   },
   '104': {
-    candidateId: '104', candidateName: 'Vannak Phalla',
+    candidateId: '104', candidateName: 'Vannak Phalla', photoUrl: 'https://i.pravatar.cc/100?u=104',
     examScore: 78.8, examRank: 95, assessmentPercent: 85,
     investigationRecommendation: 'Recommended', needIndex: 'Medium',
     storyNotes: 'Vannak volunteers at a local NGO and wants to study social work. Investigation confirmed good character references from community leaders.',
   },
   '105': {
-    candidateId: '105', candidateName: 'Borey Raksmey',
+    candidateId: '105', candidateName: 'Borey Raksmey', photoUrl: 'https://i.pravatar.cc/100?u=105',
     examScore: 91.0, examRank: 12, assessmentPercent: 94,
     investigationRecommendation: 'Recommended', needIndex: 'Low',
     storyNotes: 'Top performer in the province. Family has stable income but limited higher education opportunities locally. Highly recommended by both assessment and investigation teams.',
@@ -196,6 +196,8 @@ export async function fetchShortlist(): Promise<ShortlistCandidate[]> {
     mockCandidates.forEach((c) => {
       const profile = mockProfiles[c.id]
       if (profile) {
+        // Generate a consistent placeholder photo URL for mock candidates
+        const placeholderId = parseInt(c.id) % 4 + 1
         candidateProfiles[c.id] = {
           id: c.id,
           first_name: c.name.split(' ')[0] ?? '',
@@ -211,6 +213,7 @@ export async function fetchShortlist(): Promise<ShortlistCandidate[]> {
           gender: c.id === '101' || c.id === '102' ? 'Female' : 'Male',
           phone: '0' + (10 + parseInt(c.id)).toString().slice(1),
           school_name: ['Preah Sisowath High School', 'Battambang High School', 'Kampong Thom High School', 'Phnom Penh High School', 'Takeo High School'][parseInt(c.id) % 5],
+          photo_url: `https://i.pravatar.cc/100?u=${c.id}`,
           status: 'Investigated',
           total_members: 7,
           my_vote: null,
@@ -231,6 +234,7 @@ export async function fetchConsolidatedProfile(candidateId: string): Promise<Con
     return {
       candidateId: String(cached.id),
       candidateName: `${cached.first_name ?? ''} ${cached.last_name ?? ''}`.trim(),
+      photoUrl: cached.photo_url || undefined,
       examScore: cached.exam_score ?? 0,
       examRank: cached.exam_rank ?? 0,
       assessmentPercent: cached.assessment_percent ?? 0,
@@ -249,15 +253,16 @@ export async function fetchConsolidatedProfile(candidateId: string): Promise<Con
       _usingMockData = false
       candidateProfiles[candidateId] = c
       return {
-        candidateId: String(c.id),
-        candidateName: `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim(),
-        examScore: c.exam_score ?? 0,
-        examRank: c.exam_rank ?? 0,
-        assessmentPercent: c.assessment_percent ?? 0,
-        investigationRecommendation: c.investigation_recommendation === 'Recommend' ? 'Recommended' : 'Not recommended',
-        needIndex: 'Medium',
-        storyNotes: c.investigation_summary ?? 'No notes available.',
-      }
+      candidateId: String(c.id),
+      candidateName: `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim(),
+      photoUrl: c.photo_url || undefined,
+      examScore: c.exam_score ?? 0,
+      examRank: c.exam_rank ?? 0,
+      assessmentPercent: c.assessment_percent ?? 0,
+      investigationRecommendation: c.investigation_recommendation === 'Recommend' ? 'Recommended' : 'Not recommended',
+      needIndex: 'Medium',
+      storyNotes: c.investigation_summary ?? 'No notes available.',
+    }
     }
   } catch {
     // API failed, use mock

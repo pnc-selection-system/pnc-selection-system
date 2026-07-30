@@ -131,6 +131,10 @@ function onImageError(e: Event) {
           <span class="text-xs text-slate-600">{{ localData.assignedInvestigator }}</span>
         </div>
         <div class="flex items-center gap-2">
+          <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400 min-w-[90px]">School</span>
+          <span class="text-xs font-medium text-slate-700">{{ localData.schoolName || '—' }}</span>
+        </div>
+        <div class="flex items-center gap-2">
           <span class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400 min-w-[90px]">Status</span>
           <StatusBadge :status="localData.currentStatus" />
         </div>
@@ -259,14 +263,9 @@ function onImageError(e: Event) {
               <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                 School Name
               </label>
-              <input
-                type="text"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder-slate-400 outline-none transition-all duration-200 focus:border-blue-300 focus:shadow-[0_0_0_3px_rgba(59,130,246,0.1)] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
-                placeholder="Passerelles Numeriques Cambodia"
-                :value="localData.schoolName"
-                :disabled="!canEdit"
-                @input="updateField('schoolName', ($event.target as HTMLInputElement).value)"
-              />
+              <div class="flex h-[42px] items-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-700">
+                {{ localData.schoolName || '—' }}
+              </div>
             </div>
             <div>
               <label class="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-400">
