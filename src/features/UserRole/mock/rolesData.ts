@@ -54,6 +54,7 @@ export const mockRoles: MockRole[] = [
       'exam:view',
       'exam:import',
       'assessment:view',
+      'assessment:manage',
       'homeinv:view',
     ],
   },

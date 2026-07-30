@@ -73,7 +73,7 @@ export async function fetchPageMeta(): Promise<PageMeta> {
     title: 'Interest assessment',
     roles: [
       { role: 'Manager', action: 'build' },
-      { role: 'Officer', action: 'record' },
+      { role: 'Officer', action: 'build & record' },
     ],
     reqRange: ['FR-AS-1', 'FR-AS-6'],
   }

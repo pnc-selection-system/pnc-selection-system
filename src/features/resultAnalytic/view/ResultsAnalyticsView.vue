@@ -28,6 +28,14 @@ interface ResultsCache {
   rows: CandidateResultRow[]
 }
 
+function clearCache() {
+  try {
+    localStorage.removeItem(CACHE_KEY)
+  } catch {
+    // silently ignore
+  }
+}
+
 function loadCache(): ResultsCache | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY)
@@ -131,7 +139,11 @@ onMounted(async () => {
 
   // Only load data if we have a valid campaign
   const campaignId = getCampaignId()
-  if (!campaignId) return
+  if (!campaignId) {
+    // No rounds exist yet — clear stale cache so empty state shows correctly
+    clearCache()
+    return
+  }
 
   const [provincesData, summaryData, distributionData, tableData] = await Promise.all([
     fetchProvinces(campaignId),

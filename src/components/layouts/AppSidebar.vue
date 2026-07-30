@@ -116,10 +116,10 @@ const { hasRole } = usePermission()
         <p class="text-[8px] tracking-[2px] text-gray-500 uppercase mb-1.5 font-medium">
           Decision
         </p>
-        <SidebarMenuItem title="Voting Rounds" to="/decision/voting-rounds" badge="MGR" />
+        <SidebarMenuItem title="Voting Rounds" to="/decision/voting-rounds" badge="MGR" :roles="['ADM', 'MGR']" />
         <SidebarMenuItem title="Voting & Selection" to="/decision/voting-selection" badge="CMT" />
-        <SidebarMenuItem title="Results & Selection" to="/decision/results-management" badge="MGR" />
-        <SidebarMenuItem title="Reports & Exports" to="/reports" />
+        <SidebarMenuItem title="Results & Selection" to="/decision/results-management" badge="MGR" :roles="['ADM', 'MGR']" />
+        <SidebarMenuItem title="Reports & Exports" to="/reports" :roles="['ADM', 'MGR']" />
       </div>
     </div>
     <!-- Footer -->

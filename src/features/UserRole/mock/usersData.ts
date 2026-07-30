@@ -119,7 +119,7 @@ const mockRows: PermissionRow[] = [
   },
   {
     capability: 'Run assessment',
-    access: { ADM: true, MGR: false, OFF: true },
+    access: { ADM: true, MGR: true, OFF: true },
   },
   {
     capability: 'Home investigation',

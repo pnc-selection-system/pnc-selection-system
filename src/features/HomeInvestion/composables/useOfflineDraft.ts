@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import api from '@/plugins/axios'
 import type { HStatus, InvestigationFormData } from '../types/visit'
+import { clearProfileCache } from '@/composables/useRoutePrefetch'
 
 const DRAFT_PREFIX = 'hi_draft_'
 const QUEUE_KEY = 'hi_pending_queue'
@@ -244,6 +245,8 @@ export function useOfflineDraft() {
         }
         // Clear local draft on success
         localStorage.removeItem(DRAFT_PREFIX + action.candidateId)
+        // Invalidate the candidate profile cache so the profile page fetches fresh data
+        clearProfileCache(action.candidateId)
       } catch (e: any) {
         if (e?.response) {
           // Server responded with an error — skip this action (won't succeed later)

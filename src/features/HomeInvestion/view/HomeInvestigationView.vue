@@ -16,6 +16,7 @@ import {
   addAttachment as apiAddAttachment,
   removeAttachment as apiRemoveAttachment,
 } from '../service/service'
+import { clearProfileCache } from '@/composables/useRoutePrefetch'
 import type { Candidate, CandidateFilters, InvestigationFormData, AttachmentFile, AttachmentStatus, PageMeta } from '../types/visit'
 
 const {
@@ -215,6 +216,8 @@ async function handleSaveDraft() {
       candidates.value = candidates.value.map((c) =>
         c.candidateId === result.candidateId ? { ...c, status: result.currentStatus } : c,
       )
+      // Invalidate the candidate profile cache so the profile page fetches fresh data
+      clearProfileCache(result.candidateId)
     }
   } catch (e: any) {
     const { message, details } = extractError(e)
@@ -237,6 +240,8 @@ async function handleSubmit() {
       candidates.value = candidates.value.map((c) =>
         c.candidateId === result.candidateId ? { ...c, status: result.currentStatus } : c,
       )
+      // Invalidate the candidate profile cache so the profile page fetches fresh data
+      clearProfileCache(result.candidateId)
     }
   } catch (e: any) {
     const { message, details } = extractError(e)
